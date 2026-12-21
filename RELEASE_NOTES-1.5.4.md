@@ -4,6 +4,10 @@ Windows x64 · Codex 桌面版
 
 银铃是一只跟在 Codex 窗口旁的银龙桌宠：思考时歪头、执行工具时打字，完成或中止后底栏保留提示；支持五档大小、输入框召回、陪伴手账与 60 句本地彩蛋。
 
+<img src="https://raw.githubusercontent.com/JJDBT/SilverBell/main/docs/states-clicks.png" width="720" alt="银铃八种互动表情：摸头、戳脸、比心、鼓掌等">
+
+<img src="https://raw.githubusercontent.com/JJDBT/SilverBell/main/docs/journal.png" width="330" alt="银铃陪伴手账：好感度、最近七天、银铃来信与明日便签">
+
 ## 下载
 
 - `SilverBell-1.5.4-trial.zip`：解压后双击 `SilverBell-Setup.exe`，按向导点「确认安装并启用」。安装、更新与卸载见仓库内 `INSTALL.md`。
