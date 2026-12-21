@@ -1,0 +1,14 @@
+# 文本自动规范化为 LF，二进制原样保存
+* text=auto
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.zip binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary

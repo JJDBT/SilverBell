@@ -1,0 +1,16 @@
+/source/*.exe
+/source/*.wav
+/source/frames/
+/source/test-only/
+/source/*.png
+!/source/atlas.png
+!/source/blink.png
+!/source/extra.png
+!/source/half.png
+!/source/pet.png
+*.bak
+*.log
+*.tmp
+*.sqlite*
+*.jsonl
+*.zip

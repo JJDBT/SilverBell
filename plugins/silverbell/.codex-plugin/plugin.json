@@ -1,0 +1,18 @@
+{
+  "name": "silverbell",
+  "version": "1.5.4",
+  "description": "银铃 · Windows 上的 Codex 本地桌宠。显示当前对话的上下文和分段估速，提供窗口吸附、输入框召回和表情互动。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "银铃 · SilverBell",
+    "shortDescription": "跟随 Codex 的银龙桌宠，全屏完成提醒、互动铃音与本地陪伴手账。",
+    "longDescription": "在安装向导中启用窗口陪伴后，打开 Codex 就能见到银铃，无需发送消息。关闭最后一个 Codex 窗口后桌宠退出。可在向导中关闭当前用户的登录监听。",
+    "category": "Productivity",
+    "brandColor": "#8464BA",
+    "composerIcon": "./assets/silverbell.png",
+    "logo": "./assets/silverbell.png",
+    "defaultPrompt": [
+      "介绍银铃的大小、问候和召回设置"
+    ]
+  }
+}
