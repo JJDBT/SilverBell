@@ -6,7 +6,7 @@
 cd "C:\Users\ZhuanZ\Documents\Codex\2026-12-20\new-chat-6\outputs\SilverBell-GitHub"
 ```
 
-> 当前状态：仓库已经 `git init` 在 `main` 分支，但还没有任何提交、没有远程、没有 tag。本机 Git 2.52 已装好，GitHub CLI（`gh` 2.93）也已装好，但还没登录 GitHub。
+> 状态（2026-12-21）：**已发布**到 <https://github.com/JJDBT/SilverBell>，首版提交 `05ffd78`，Release `v1.5.4` 已带 3 个附件。下面步骤保留作维护手册；以后发新版从第 5 节开始。
 >
 > 发布用的 `SilverBell-1.5.4-trial.zip`（27.5 MB）和 `SilverBell-Setup.exe`（27.8 MB）在**上一级** `..\` 里，不进 Git 仓库（`.gitignore` 已忽略 `*.zip`），只在第 3 步作为 Release 附件上传。仓库里 `plugins\silverbell\bin\DragonDock.exe`（26.7 MB）要随仓库提交，单文件低于 GitHub 的 100 MB 限制，不需要 Git LFS。
 
