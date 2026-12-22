@@ -65,6 +65,17 @@ struct SessionTest {
         let snapshot = monitor.poll()
         precondition(snapshot.phase == .thinking && snapshot.percent == "25.0%" && snapshot.speed == 40)
         precondition(snapshot.low && snapshot.limits[10080]?.valid == false)
+        precondition(snapshot.rate == "—") // fixture is over 60 seconds old
+        var fresh = snapshot
+        fresh.sampledAt = Date()
+        precondition(fresh.rate.contains("t/s"))
+        fresh.phase = .stopped
+        precondition(fresh.rate == "—")
+        try handle.write(contentsOf: event(7.5, "token_count", [
+            "rate_limits":["primary":["window_minutes":60, "used_percent":10]]
+        ]))
+        let changedPlan = monitor.poll()
+        precondition(!changedPlan.low && changedPlan.limits[300] == nil && changedPlan.limits[60]?.remaining == 90)
         try handle.write(contentsOf: event(8, "task_complete"))
         try handle.write(contentsOf: event(9, "token_count"))
         precondition(monitor.poll().phase == .done)

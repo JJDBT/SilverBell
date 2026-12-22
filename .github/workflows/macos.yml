@@ -3,11 +3,14 @@ on:
   push:
     paths: ['macOS/**', 'source/pet.png', 'source/extra.png', 'source/Surprises.cs', 'plugins/silverbell/assets/silverbell.png', 'ARTWORK.md', 'NOTICE.md', '.github/workflows/macos.yml']
   workflow_dispatch:
+concurrency:
+  group: silver-mac-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   test-and-package:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 12
     defaults:
       run:

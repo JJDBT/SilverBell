@@ -31,12 +31,16 @@ struct Snapshot {
     var capacity: Int?
     var limits = [Int: Allowance]()
     var speed: Double?
+    var sampledAt = Date.distantPast
     var percent: String {
         guard let used, let capacity, capacity > 0 else { return "—" }
         return String(format: "%.1f%%", Double(used) * 100 / Double(capacity))
     }
     var low: Bool { limits.values.contains { $0.valid && $0.remaining <= 15 } }
-    var rate: String { speed.map { String(format: "≈ %.1f t/s", $0) } ?? "—" }
+    var rate: String {
+        guard let speed, (0...60).contains(Date().timeIntervalSince(sampledAt)), phase != .stopped else { return "—" }
+        return String(format: "≈ %.1f t/s", speed)
+    }
 }
 
 final class EventReader {
@@ -64,7 +68,8 @@ final class EventReader {
                 samples.removeAll { time.timeIntervalSince($0.end) > 60 }
                 samples.append((time, count, time.timeIntervalSince(start)))
                 samples = Array(samples.suffix(5))
-                state.speed = Double(samples.reduce(0) { $0 + $1.count }) / samples.reduce(0) { $0 + $1.duration }
+                state.sampledAt = time
+                state.speed = samples.reduce(0.0) { $0 + Double($1.count) } / samples.reduce(0) { $0 + $1.duration }
             }
             since = nil
         } else if kind == "event_msg" {
@@ -89,12 +94,15 @@ final class EventReader {
                     state.used = (info["last_token_usage"] as? Object)?["total_tokens"] as? Int ?? state.used
                 }
                 if let limits = a["rate_limits"] as? Object, (limits["limit_id"] as? String ?? "codex") == "codex" {
+                    // A plan change can replace either window. Do not retain old low-quota flags.
+                    var current = [Int: Allowance]()
                     for key in ["primary", "secondary"] {
                         guard let item = limits[key] as? Object, let minutes = item["window_minutes"] as? Int,
                               let pct = item["used_percent"] as? Double, (0...100).contains(pct) else { continue }
                         let reset = (item["resets_at"] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0) : nil }
-                        state.limits[minutes] = Allowance(remaining: 100 - pct, reset: reset)
+                        current[minutes] = Allowance(remaining: 100 - pct, reset: reset)
                     }
+                    if !current.isEmpty { state.limits = current }
                 }
                 if state.phase == .thinking && since == nil { since = time }
                 return
