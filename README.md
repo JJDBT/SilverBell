@@ -12,6 +12,8 @@ Windows x64 · Codex 桌面版 · 1.5.4 试用候选版
 [下载安装](#下载安装) · [使用细节](DETAILS.md) · [验收记录](PROGRESS.md) · [素材来源](ARTWORK.md) · [许可与素材](NOTICE.md)
 </div>
 
+**Mac 用户**请看 [macOS 版构建和使用说明](macOS/README.md)。下文介绍 Windows 版。
+
 银铃（SilverBell）是一只 GPT 娘风格的银龙桌宠，作为本地 Codex 插件跟在 Codex 窗口旁。她会在思考时歪头、执行工具时打字。你可以切去看视频或做别的事。任务结束后，底栏会保留「已完成」或「已中止」，直到你点击她、切换对话或开始下一轮。「已完成」表示这轮对话结束，结果仍要回到 Codex 核对。
 
 ## 展示
