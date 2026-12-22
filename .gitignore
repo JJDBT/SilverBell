@@ -14,3 +14,6 @@
 *.sqlite*
 *.jsonl
 *.zip
+
+/macOS/build/
+/macOS/plugins/silverbell-mac/SilverBell.app/

@@ -1,0 +1,10 @@
+{
+  "name": "silverbell-macos-local",
+  "interface": { "displayName": "银铃 · Mac 本地插件" },
+  "plugins": [{
+    "name": "silverbell-mac",
+    "source": { "source": "local", "path": "./plugins/silverbell-mac" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}

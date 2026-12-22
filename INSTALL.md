@@ -1,11 +1,13 @@
-# 安装银铃
+# 安装银铃 · Windows x64
+
+使用 Mac？请转到 [macOS 安装指南](macOS/README.md)。两套安装包不能混用。
 
 适用 Windows x64 与 Codex 桌面版。无需自己安装命令行、配置 PATH 或发送启动消息。安装包未签名，请只使用来源可信且校验值一致的文件，不要关闭系统防护。
 
 ## 第一次安装
 
 1. 先打开 Codex 桌面版，登录并确认能正常进入一个对话。
-2. 在本仓库 Releases 页面最新版本的 Assets 中下载试用包 `SilverBell-1.5.4-trial.zip`。GitHub 自动生成的 Source code 压缩包只供开发者使用。
+2. 在 [Windows 1.5.4 发布页](https://github.com/JJDBT/SilverBell/releases/tag/v1.5.4) 的 Assets 中下载试用包 `SilverBell-1.5.4-trial.zip`。GitHub 自动生成的 Source code 压缩包只供开发者使用。
 3. 右键 ZIP 选择「全部解压」。保留整个文件夹，后续可以用同一个向导管理启动。
 4. 双击 `SilverBell-Setup.exe`，看完说明后点「确认安装并启用」。安装器使用 Codex 自带的命令行注册本地插件，同时为当前 Windows 用户启用登录监听。
 5. 保持 Codex 打开，等几秒。银铃应在窗口边缘出现。右键她进入「偏好设置」，改一档「桌宠大小」并点「保存偏好」。下次从原来的 Codex 图标启动即可。

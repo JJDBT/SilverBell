@@ -1,0 +1,13 @@
+{
+  "name": "silverbell-mac",
+  "version": "1.6.0",
+  "description": "银铃的 macOS 本地移植版。启动桌宠，查看本地 Codex 会话状态、上下文与额度。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "银铃 · Mac",
+    "shortDescription": "跟随 Codex 窗口的 GPT娘桌宠 · macOS 预览版",
+    "category": "Productivity",
+    "brandColor": "#8464BA",
+    "defaultPrompt": ["打开银铃桌宠"]
+  }
+}

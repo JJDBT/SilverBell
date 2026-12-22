@@ -1,0 +1,50 @@
+name: SilverBell macOS
+on:
+  push:
+    paths: ['macOS/**', 'source/pet.png', 'source/extra.png', 'source/Surprises.cs', 'plugins/silverbell/assets/silverbell.png', 'ARTWORK.md', 'NOTICE.md', '.github/workflows/macos.yml']
+  workflow_dispatch:
+concurrency:
+  group: silver-mac-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test-and-package:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: macOS
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test session tracking and manifests
+        run: ./test.sh
+      - name: Build and verify local signature
+        run: ./build.sh
+      - name: Test AppKit interactions
+        run: ./ui-test.sh
+      - name: Package and verify extracted app
+        run: |
+          set -euo pipefail
+          app=plugins/silverbell-mac/SilverBell.app
+          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+          arch=$(uname -m)
+          lipo "$app/Contents/MacOS/SilverBell" -verify_arch "$arch"
+          zip="SilverBell-$version-macOS-$arch.zip"
+          ditto -c -k --keepParent "$app" "build/$zip"
+          ditto -x -k "build/$zip" build/verify
+          codesign --verify --strict --deep build/verify/SilverBell.app
+          cd build
+          shasum -a 256 "$zip" > SHA256SUMS-macOS.txt
+          cat SHA256SUMS-macOS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SilverBell-macOS
+          path: |
+            macOS/build/SilverBell-*.zip
+            macOS/build/SHA256SUMS-macOS.txt
+            macOS/build/preview-*.png
+          if-no-files-found: error
+          retention-days: 7
