@@ -23,6 +23,12 @@ macOS 预览版 1.6.0 · Windows x64 1.5.4 · Codex 桌面版
 
 [查看 1.6.0 更新说明](RELEASE_NOTES-1.6.0.md)
 
+### macOS 版界面预览
+
+下面是 Mac 应用在深浅背景上的八种显示状态。截图来自 [Apple Silicon 构建的界面测试](https://github.com/JJDBT/SilverBell/actions/runs/51023441073)，用量数字为演示数据。
+
+<img src="docs/macos-preview.png" width="720" alt="银铃 Mac 版的待机、思考、执行、完成和中止等状态，分别显示在浅色与深色背景上">
+
 ## Windows 版体验
 
 银铃（SilverBell）是一只 GPT 娘风格的银龙桌宠，作为本地 Codex 插件跟在 Codex 窗口旁。她会在思考时歪头、执行工具时打字。你可以切去看视频或做别的事。任务结束后，底栏会保留「已完成」或「已中止」，直到你点击她、切换对话或开始下一轮。「已完成」表示这轮对话结束，结果仍要回到 Codex 核对。
