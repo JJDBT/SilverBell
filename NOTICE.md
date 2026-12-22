@@ -2,7 +2,7 @@
 
 ## 代码、脚本与文档
 
-`source/`、`setup/`、`plugins/` 下的程序源代码、构建与测试脚本（`Test.ps1`、`Verify.ps1`）及文档，按 [MIT 许可](LICENSE) 授权，版权归 JJDBT 所有。
+`source/`、`setup/`、`plugins/` 下的程序源代码、构建与测试脚本（`Test.ps1`、`Verify.ps1`）及文档，按 [MIT 许可](LICENSE) 授权，原有代码版权归 JJDBT 所有。macOS 移植由 [@18103735510](https://github.com/18103735510) 在 [Issue #1](https://github.com/JJDBT/SilverBell/issues/1) 提交，保留贡献者署名。
 
 ## 角色原画与图像素材
 
@@ -15,4 +15,4 @@
 
 ## 第三方软件
 
-运行需要 Windows、.NET Framework 4.x 与 Codex 桌面版，由用户自行安装。本项目未包含它们的二进制文件，也与官方无关。
+Windows 版依赖 .NET Framework 4.x，macOS 版使用系统 AppKit 和 SQLite，均需另行安装 Codex 桌面版。本项目未包含它们的二进制文件，也与官方无关。

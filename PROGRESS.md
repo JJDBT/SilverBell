@@ -1,3 +1,10 @@
+# 银铃 1.6.0 · macOS 预览
+
+- [x] 合入 [Issue #1](https://github.com/JJDBT/SilverBell/issues/1) 的原生移植，保留贡献者署名。Windows 安装包继续使用 1.5.4。
+- [x] Apple Silicon 运行器通过会话、额度、速度过期、Swift 构建、临时签名、点击、气泡和折叠召回测试。UI 测试使用合成数据。
+- [ ] 多账号和多窗口实测、macOS 13 真机测试与 Apple 公证尚未完成。Intel Mac 没有预编译包。
+- [ ] Mac 尚未移植 Windows 连续动作和模型定制台词。详情见 [Mac 使用说明](macOS/README.md)。
+
 # 银铃 1.5.4 验收记录
 
 - [x] 桌宠五档等比大小、点击位置与偏好恢复。原图不变。

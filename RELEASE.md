@@ -1,10 +1,14 @@
-# 把银铃发布到 GitHub（手把手）
+# SilverBell 发布说明
 
-本文件是维护者的发布操作单。打开 PowerShell，照着从上到下做一遍即可。
+## 1.6.0 · macOS 预览
 
-```powershell
-cd "C:\Users\ZhuanZ\Documents\Codex\2026-12-20\new-chat-6\outputs\SilverBell-GitHub"
-```
+- Mac 版的版本号来自 macOS/Info.plist 和 Mac 插件清单。GitHub Actions 执行会话测试、构建、临时签名、AppKit 测试、架构与解压后签名校验。
+- 从对应提交的 SilverBell-macOS 工作流产物取出内部应用 ZIP 和 SHA256SUMS-macOS.txt，核对后按 [发布说明](RELEASE_NOTES-1.6.0.md) 发布预览。勿上传包含测试截图的外层工作流压缩包。
+- Windows 版继续固定在 v1.5.4。不要把 Windows 安装器改名为 Mac 版或改写已发布的校验值。
+
+## Windows 1.5.4 历史发布流程
+
+在仓库根目录打开 PowerShell。下文保留首次发布记录，示例命令仅适用于 Windows 发布。
 
 > 状态（2026-12-21）：**已发布**到 <https://github.com/JJDBT/SilverBell>，首版提交 `05ffd78`，Release `v1.5.4` 已带 3 个附件。下面步骤保留作维护手册；以后发新版从第 5 节开始。
 >
