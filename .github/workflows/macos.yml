@@ -31,7 +31,7 @@ jobs:
           app=plugins/silverbell-mac/SilverBell.app
           version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
           arch=$(uname -m)
-          lipo -verify_arch "$arch" "$app/Contents/MacOS/SilverBell"
+          lipo "$app/Contents/MacOS/SilverBell" -verify_arch "$arch"
           zip="SilverBell-$version-macOS-$arch.zip"
           ditto -c -k --keepParent "$app" "build/$zip"
           ditto -x -k "build/$zip" build/verify
