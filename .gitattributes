@@ -1,0 +1,3 @@
+*.png binary
+/animations/manifest.json -text
+*.md text eol=lf
