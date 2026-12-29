@@ -155,6 +155,16 @@ final class FramePlayer {
         lock.lock(); defer { lock.unlock() }
         return action == key && entries[action] != nil && !failed.contains(action) && active == nil
     }
+    var canPreviewTyping: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return entries["work"] != nil && !failed.contains("work")
+    }
+    func previewEnded(trigger: Int, ms: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if failed.contains("work") { return true }
+        guard key == "work", serial == trigger, started, let end = active?.ends.last else { return false }
+        return ms - start >= end
+    }
     func hasOnce(_ action: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
         return entries[action]?.loop == false && !failed.contains(action)

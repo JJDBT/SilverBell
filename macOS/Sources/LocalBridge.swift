@@ -39,10 +39,28 @@ enum LocalBridge {
         return true
         #endif
     }
+    // Distinguish the UI from other --mcp processes with the same bundle id.
+    static let uiLock = FileManager.default.temporaryDirectory.appendingPathComponent(petID + ".lock")
+    static func claimUI() -> Int32 {
+        let fd = open(uiLock.path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return -1 }
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { close(fd); return -1 }
+        var pid = getpid()
+        let size = MemoryLayout<pid_t>.size
+        guard pwrite(fd, &pid, size, 0) == size else { close(fd); return -1 }
+        return fd
+    }
     private static func pet() -> NSRunningApplication? {
-        NSRunningApplication.runningApplications(withBundleIdentifier: petID).first {
-            $0.processIdentifier != getpid() && $0.activationPolicy == .accessory
-        }
+        let fd = open(uiLock.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        guard flock(fd, LOCK_SH | LOCK_NB) != 0, errno == EWOULDBLOCK else { return nil }
+        var pid: pid_t = 0
+        let size = MemoryLayout<pid_t>.size
+        guard pread(fd, &pid, size, 0) == size, pid > 0, pid != getpid(),
+              let app = NSRunningApplication(processIdentifier: pid), app.bundleIdentifier == petID,
+              !app.isTerminated else { return nil }
+        return app
     }
     private static var termination: DispatchSourceProcess?
     private static func observe(_ app: NSRunningApplication) {
@@ -52,17 +70,36 @@ enum LocalBridge {
         source.resume()
         if app.isTerminated { exit(0) }
     }
-    private static func attach() {
-        guard !codexWindows().frames.isEmpty else { return }
-        if let current = pet() { observe(current); return }
-        if paused() { return }
+    private static var launchFD: Int32 = -1
+    private static func attach(until deadline: TimeInterval) {
+        // Wait without blocking the main run loop or the stdio reader.
+        if let current = pet() {
+            if launchFD >= 0 { close(launchFD); launchFD = -1 }
+            observe(current)
+            return
+        }
+        if ProcessInfo.processInfo.systemUptime >= deadline { exit(0) }
+        if launchFD < 0 && !codexWindows().frames.isEmpty {
+            if paused() { exit(0) }
+            // Reserve the launch while Launch Services is still starting the app.
+            let fd = open(uiLock.path + ".launch", O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o600)
+            if fd >= 0 {
+                if flock(fd, LOCK_EX | LOCK_NB) == 0 {
+                    launchFD = fd
+                    if pet() == nil { launchSession() }
+                } else { close(fd) }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { attach(until: deadline) }
+    }
+    private static func launchSession() {
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.activates = false
         cfg.createsNewApplicationInstance = true
         cfg.arguments = ["--session"]
         if let home = ProcessInfo.processInfo.environment["CODEX_HOME"] { cfg.environment = ["CODEX_HOME":home] }
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { app, _ in
-            if let app, app.processIdentifier != getpid() { observe(app) }
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { app, error in
+            if error != nil || app == nil { exit(0) }
         }
     }
     static func hostKey() -> String? {
@@ -85,7 +122,12 @@ enum LocalBridge {
                 guard let id = request["id"] else {
                     if ready && !attached && method == "notifications/initialized" {
                         attached = true
-                        DispatchQueue.main.sync { attach() }
+                        var budget: TimeInterval = 30
+                        #if SILVER_HOST_TEST
+                        if FileManager.default.fileExists(atPath: lab("short-timeout").path) { budget = 1.2 }
+                        #endif
+                        let until = ProcessInfo.processInfo.systemUptime + budget
+                        DispatchQueue.main.async { attach(until: until) }
                     }
                     continue
                 }

@@ -55,6 +55,8 @@ partial class Dragon{
   }
   Console.WriteLine("PASS preferences menu open, unhide and reopen");
   a.menu.Show(new Point(20,30));Application.DoEvents();Snap(a.menu,"menu");a.menu.Close();
+  Require(a.menu.Items["buildInfo"].Text.Contains(ReleaseInfo.Version+" · 手动启动"),"actual menu version and entry");
+  Require(!a.menu.Items["typingPreview"].Enabled,"no typing preview for empty pack");
   foreach(ToolStripItem item in a.menu.Items)Require(!item.Text.Contains("蛋糕")&&!item.Text.Contains("喝茶"),"menu");
   a.menu.Show(new Point(20,30));Application.DoEvents();a.menu.Items["toBell"].PerformClick();a.menu.Close();Application.DoEvents();Require(a.collapsed&&!a.Visible,"collapsed");
   using(var window=new Form{FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,Opacity=0,Size=new Size(700,500),StartPosition=FormStartPosition.CenterScreen}){

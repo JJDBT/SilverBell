@@ -1,6 +1,6 @@
 {
   "name": "silverbell",
-  "version": "2.0.90",
+  "version": "2.0.91",
   "description": "银铃 · Windows 上的 Codex 本地桌宠。显示当前对话的上下文和分段估速，提供窗口吸附、输入框召回和表情互动。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

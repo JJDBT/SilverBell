@@ -59,21 +59,58 @@ partial class Dragon {
   }
   static void Attach(){
    if(!PluginEnabled())return;
-   var host=Desktop();
-   if(host==""||Paused(host))return;
-   // A minimized host may keep its app-server alive after closing the last
-   // window. Sleep on the pet's shutdown event instead of polling Windows.
-   ended=new EventWaitHandle(false,EventResetMode.ManualReset,Label+"host-ended");
-   ThreadPool.RegisterWaitForSingleObject(ended,(state,timeout)=>Environment.Exit(0),null,Timeout.Infinite,true);
-   if(Running())return;
+   // Never stall MCP ping/list while the host is still opening its first window.
+   var elapsed=Stopwatch.StartNew();
+   ThreadPool.QueueUserWorkItem(_=>{
+    try{WaitForWindow(elapsed);}
+    catch(UnauthorizedAccessException){}
+    catch(IOException){}
+    catch(System.ComponentModel.Win32Exception){}
+   });
+  }
+  static void WaitForWindow(Stopwatch elapsed){
+   int budget=30000;
+#if SILVER_HOST_TEST
+   if(File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"short-timeout")))budget=1200;
+#endif
+   using(var gate=new Mutex(false,Label+"launch")){
+    while(elapsed.ElapsedMilliseconds<budget){
+     string host=Desktop();
+     if(host!=""){
+      if(Paused(host)||!PluginEnabled()){Environment.Exit(0);return;}
+      if(ended==null){
+       ended=new EventWaitHandle(false,EventResetMode.ManualReset,Label+"host-ended");
+       ThreadPool.RegisterWaitForSingleObject(ended,(state,timeout)=>Environment.Exit(0),null,Timeout.Infinite,true);
+      }
+      // Serialize creation until the UI has published its control events.
+      bool owned=false;
+      try{
+       try{owned=gate.WaitOne(0);}catch(AbandonedMutexException){owned=true;}
+       if(Running())return;
+       if(owned&&Desktop()==host){
+        using(var child=StartSession()){
+         while(elapsed.ElapsedMilliseconds<budget&&!child.WaitForExit(70)){
+          if(Running())return;
+         }
+        }
+        if(Running()||Desktop()==host)return;
+       }
+      }finally{if(owned)gate.ReleaseMutex();}
+     }
+     Thread.Sleep(elapsed.ElapsedMilliseconds<3000?200:500);
+    }
+   }
+   if(!Running())Environment.Exit(0);
+  }
+  static Process StartSession(){
    var file=System.Reflection.Assembly.GetExecutingAssembly().Location;
    var start=new ProcessStartInfo(file,"--session"){
     UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file),CreateNoWindow=true,
     RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true};
    // Give the UI its own streams so it cannot keep the MCP transport open.
-   using(var p=Process.Start(start)){
-    p.StandardInput.Close();p.StandardOutput.Close();p.StandardError.Close();
-   }
+   var p=Process.Start(start);
+   p.StandardInput.Close();p.StandardOutput.Close();p.StandardError.Close();
+   return p;
   }
   static object Error(object id,int code,string message){
    return new {jsonrpc="2.0",id=id,error=new {code=code,message=message}};

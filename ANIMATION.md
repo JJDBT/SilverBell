@@ -11,7 +11,7 @@
 
 ## 格式 v1
 
-Windows 按顺序选择一个 v1 清单。进程环境变量 `SILVERBELL_ANIMATIONS` 可显式指定隔离包的本机绝对目录。未指定时，2.0.90 完整包用程序旁的 use-bundled-art 标记优先读取内置清单。无标记的开发版本优先查找 `%LOCALAPPDATA%\SilverBell\animations\v1\manifest.json`，不存在再查 Codex 的重定向目录，最后查找 DragonDock.exe 同级的 `animations/manifest.json`。路径指向含清单的目录，禁止写入插件缓存。清单使用 UTF-8，启动读取一次。更新素材前完全退出桌宠，保留旧目录备份，重启后生效。正式安装包不含个人动画。
+Windows 按顺序选择一个 v1 清单。进程环境变量 `SILVERBELL_ANIMATIONS` 可显式指定隔离包的本机绝对目录。未指定时，2.0.91 完整包用程序旁的 use-bundled-art 标记优先读取内置清单。无标记的开发版本优先查找 `%LOCALAPPDATA%\SilverBell\animations\v1\manifest.json`，不存在再查 Codex 的重定向目录，最后查找 DragonDock.exe 同级的 `animations/manifest.json`。路径指向含清单的目录，禁止写入插件缓存。清单使用 UTF-8，启动读取一次。更新素材前完全退出桌宠，保留旧目录备份，重启后生效。正式安装包不含个人动画。
 
 以下文件名仅为示例。
 

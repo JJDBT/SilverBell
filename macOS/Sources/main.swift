@@ -12,12 +12,11 @@ if CommandLine.arguments.contains("--status") {
 
 if CommandLine.arguments.contains("--mcp") { LocalBridge.serve() }
 let automatic = CommandLine.arguments.contains("--session")
-if automatic && (LocalBridge.paused() || codexWindows().frames.isEmpty) { exit(0) }
+if automatic && LocalBridge.paused() { exit(0) }
 if !automatic { UserDefaults.standard.removeObject(forKey: "pausedHost") }
 // Concurrent local sessions can connect before Launch Services has registered the first panel.
-let single = FileManager.default.temporaryDirectory.appendingPathComponent((Bundle.main.bundleIdentifier ?? "local.silverbell") + ".lock")
-let lockFD = open(single.path, O_RDWR | O_CREAT | O_NOFOLLOW, 0o600)
-guard lockFD >= 0, flock(lockFD, LOCK_EX | LOCK_NB) == 0 else { exit(0) }
+let lockFD = LocalBridge.claimUI()
+guard lockFD >= 0 else { exit(0) }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let companion = Companion(home: home)

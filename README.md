@@ -1,4 +1,4 @@
-> **测试分支 2.0.90**　请先读[双端启动说明](LIFECYCLE.md)。新版本移除了 Windows 登录监听器，工作动画改用 [P5b 双手打字](docs/typing-p5b.png)。下方下载和对照表仅适用于已发布的 2.0.1。
+> **测试分支 2.0.91**　请先读[双端启动说明](LIFECYCLE.md)。本分支不添加开机启动项。右键可查版本和启动方式，选择「试播双手打字」可以直接检查动作。与 [正式版 2.0.2](https://github.com/JJDBT/SilverBell/releases/tag/v2.0.2) 共用 [P5b 双手打字](docs/typing-p5b.png)。下方下载和对照表仅适用于已发布的 2.0.1。
 
 <div align="center">
 <img src="docs/idle-201.png" alt="银铃的待机姿势" width="180">

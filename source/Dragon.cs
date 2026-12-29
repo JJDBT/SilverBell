@@ -16,6 +16,7 @@ partial class Dragon {
  Timer pulse=new Timer();
  ContextMenuStrip menu=new ContextMenuStrip();
  bool moved,only;
+ static string launchMode="手动启动";
 
  DateTime celebrate;
  Point anchor,down,initial;
@@ -118,6 +119,7 @@ partial class Dragon {
  if(args.Length==1&&args[0]=="--mcp"){LocalBridge.Run();return;}
  SetProcessDPIAware();Application.EnableVisualStyles();
  string op=args.Length==0?"--together":args[0];
+ launchMode=op=="--session"?"插件唤起":op=="--together"?"联合启动":"手动启动";
  if(op=="--together"){if(!LocalBridge.OpenTogether())return;op="--show";}
  if(!HandleEntry(op))return;
 #if SILVER_HOST_TEST
@@ -134,7 +136,10 @@ partial class Dragon {
 #if SILVER_HOST_TEST
  if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"render"))){
   app.StartControl(false);
-  File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"shown"),Process.GetCurrentProcess().Id.ToString());
+  string marker=Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"shown");
+  string pid=Process.GetCurrentProcess().Id.ToString();
+  File.WriteAllText(marker+"-"+pid,pid);
+  File.WriteAllText(marker,pid);
   app.pulse.Dispose();app.pulse=new Timer();
   app.pulse.Interval=150;
   app.pulse.Tick+=(s,e)=>app.ControlTick(Environment.TickCount & Int32.MaxValue);

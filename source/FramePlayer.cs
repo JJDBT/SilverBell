@@ -57,6 +57,14 @@ internal sealed class FramePlayer : IDisposable {
         Clip c;
         lock(gate)return clips.TryGetValue(name,out c)&&!c.failed?c.duration:otherwise;
     }
+    // A preview uses the player's clock. Decoding time is not part of the loop.
+    internal bool PreviewEnded(string name,long id,long now){
+        lock(gate){
+            Clip c;
+            if(!clips.TryGetValue(name,out c)||c.failed)return true;
+            return current==name&&trigger==id&&started&&now-began>=c.duration;
+        }
+    }
     static int EventLimit(string name){
         if(name=="done")return 2000;
         if(name=="entry"||name=="tap_rapid"||name=="tap_wake")return 1200;

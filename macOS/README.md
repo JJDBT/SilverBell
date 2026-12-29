@@ -1,11 +1,11 @@
-# 银铃 SilverBell · macOS 2.0.90 · 启动测试版
+# 银铃 SilverBell · macOS 2.0.91 · 启动测试版
 
 由 [@18103735510](https://github.com/18103735510) 在 [Issue #1](https://github.com/JJDBT/SilverBell/issues/1) 贡献，基于 Windows 1.5.4 的素材和台词，采用 Swift、AppKit 和系统 SQLite。
 
 ## 安装到 Apple Silicon Mac
 
 1. 在「关于本机」确认芯片为 Apple M 系列。部署目标为 macOS 13 及以上。应用同时包含 arm64 和 x86_64。未验证 Intel Mac 的 Codex 联动。
-2. 使用测试分支原生检查中生成的 SilverBell-2.0.90-macOS-universal.zip 和同一构建的 SHA256SUMS-macOS.txt。用 `shasum -a 256 SilverBell-2.0.90-macOS-universal.zip` 核对。
+2. 使用测试分支原生检查中生成的 SilverBell-2.0.91-macOS-universal.zip 和同一构建的 SHA256SUMS-macOS.txt。用 `shasum -a 256 SilverBell-2.0.91-macOS-universal.zip` 核对。
 3. 解压后进入 **plugins → silverbell-mac**，把 **SilverBell.app** 拖到「应用程序」。打开银铃即可一起启动 Codex，无需先发送消息。应用内含 23 个动作。要从 Codex 自动唤起，保留完整解压目录，在本地插件市场添加该目录，启用 silverbell-mac。
 4. 应用使用临时签名，未经 Apple 公证。系统可能阻止启动。请保留系统防护，必要时从源码构建。请勿直接修改签名应用内的资源。
 

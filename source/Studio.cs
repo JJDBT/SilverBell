@@ -12,12 +12,19 @@ partial class Dragon{
    using(var b=new LinearGradientBrush(e.ToolStrip.ClientRectangle,Col("F2EEFF"),Col("FFFDFE"),70f))e.Graphics.FillRectangle(b,e.ToolStrip.ClientRectangle);
   }
   protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e){
+   if(e.Item.Name=="buildInfo"){
+    using(var font=new Font(e.TextFont.FontFamily,9f))
+    using(var brush=new SolidBrush(Col("6D6083")))
+    using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
+     e.Graphics.DrawString(e.Text,font,brush,new RectangleF(0,0,e.Item.Width,e.Item.Height),fmt);
+    return;
+   }
    if(e.ToolStrip is ContextMenuStrip){
     var v=e.Text.Trim().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries);
     if(v.Length>=2){
      int h=e.Item.Height;float k=e.Graphics.DpiX/96f;
-     TextAt(e.Graphics,v[0].Trim(),(int)(10*k),0,(int)(28*k),h,(int)(18*k),"8567B4",false);
-     using(var brush=new SolidBrush(Col("493B64")))using(var fmt=new StringFormat{LineAlignment=StringAlignment.Center})
+     TextAt(e.Graphics,v[0].Trim(),(int)(10*k),0,(int)(28*k),h,(int)(18*k),e.Item.Enabled?"8567B4":"A6A0B5",false);
+     using(var brush=new SolidBrush(Col(e.Item.Enabled?"493B64":"928A9F")))using(var fmt=new StringFormat{LineAlignment=StringAlignment.Center})
       e.Graphics.DrawString(v[1].Trim(),e.TextFont,brush,new RectangleF(44*k,0,e.Item.Width-46*k,h),fmt);
      return;
     }
@@ -44,16 +51,24 @@ partial class Dragon{
  void Studio(){
   Restore();LoadBook();LoadPack();Options();menu.Items.Clear();Skin(menu);
   menu.ShowImageMargin=false;
+  var version=typeof(Dragon).Assembly.GetName().Version.ToString(3);
+  var info=menu.Items.Add("银铃 "+version+" · "+launchMode);
+  info.Name="buildInfo";info.Enabled=false;
+  menu.Items.Add(new ToolStripSeparator());
   details.Text="  ◷     用量与进度";menu.Items.Add(details);Skin(details.DropDown);
   menu.Items.Add("  ♡     陪伴手账",null,(s,e)=>BeginInvoke((Action)OpenJournal)).Name="journal";
   var mode=new ToolStripMenuItem();menu.Items.Add(mode);
   mode.Click+=(s,e)=>{follow=!follow;attached=false;only=false;scan=0;hover=awake=clock.ElapsedMilliseconds;Save();Remember(-1);Say(follow?"好啦，我跟着窗口走。":"自由活动！把我拖到喜欢的地方吧。");};
   menu.Opening+=(s,e)=>mode.Text=follow?"  ◇     切为自由桌宠":"  ✓     跟随 Codex";
+  var preview=menu.Items.Add("  ▷     试播双手打字",null,(s,e)=>PreviewTyping());
+  preview.Name="typingPreview";
+  menu.Opening+=(s,e)=>preview.Enabled=frames.Duration("work",0)>0;
   menu.Items.Add("  ⚙     偏好设置",null,(s,e)=>BeginInvoke((Action)Preferences)).Name="preferences";
   menu.Items.Add(new ToolStripSeparator());
   menu.Items.Add("  ◌     收起到输入框",null,(s,e)=>Collapse()).Name="toBell";
   foreach(ToolStripItem i in menu.Items)if(!(i is ToolStripSeparator))i.Padding=new Padding(Px(8),Px(8),Px(56),Px(8));
   foreach(ToolStripItem entry in menu.Items)if(!(entry is ToolStripSeparator)){entry.AutoSize=false;entry.Size=new Size(Px(188),Px(37));};
+  info.Height=Px(28);
   ContextMenuStrip=menu;
  }
  static void Pill(Control c,float radius){

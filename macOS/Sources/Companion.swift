@@ -94,6 +94,7 @@ final class Companion: NSObject, NSApplicationDelegate {
             window.orderFrontRegardless()
             #if SILVER_HOST_TEST
             precondition(window.isVisible)
+            try! String(getpid()).write(to: LocalBridge.lab("shown-\(getpid())"), atomically: true, encoding: .utf8)
             try! String(getpid()).write(to: LocalBridge.lab("shown"), atomically: true, encoding: .utf8)
             #endif
         case .stay: break
@@ -301,8 +302,8 @@ final class Companion: NSObject, NSApplicationDelegate {
         }
         if count >= 3 { react("rapid") }
         else if held { react("pat", "hold") }
-        else if pet.pose == .sleepy { react("wake") }
-        else if state.phase == .tool && y > 109 && x < 92 { react("laptop") }
+        else if pet.pose == .sleepy && !pet.previewingTyping { react("wake") }
+        else if (state.phase == .tool || pet.previewingTyping) && y > 109 && x < 92 { react("laptop") }
         else if y > 121 { react("hand") }
         else if y < 36 && (66...112).contains(x) { react("curl") }
         else if y < 62 && (x < 61 || x > 115) { react("horn") }
@@ -354,7 +355,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         usage().popUp(positioning: nil, at: NSPoint(x: 0, y: 34 * scale), in: pet)
     }
 
-    func showMenu(_ event: NSEvent) {
+    func makeMenu() -> NSMenu {
         let menu = NSMenu()
         @discardableResult func add(_ label: String, _ tag: Int, _ checked: Bool = false, to parent: NSMenu? = nil) -> NSMenuItem {
             let item = (parent ?? menu).addItem(withTitle: label, action: #selector(selectItem(_:)), keyEquivalent: "")
@@ -363,6 +364,10 @@ final class Companion: NSObject, NSApplicationDelegate {
             item.state = checked ? .on : .off
             return item
         }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "开发版"
+        let mode = CommandLine.arguments.contains("--session") ? "插件唤起" : "联合启动"
+        menu.addItem(withTitle: "银铃 \(version) · \(mode)", action: nil, keyEquivalent: "")
+        menu.addItem(.separator())
         add("用量与进度", 0).submenu = usage()
         add("陪伴手账…", 1)
         menu.addItem(.separator())
@@ -372,13 +377,18 @@ final class Companion: NSObject, NSApplicationDelegate {
             let sizes = NSMenu()
             for n in [75, 90, 100, 115, 130] { _ = add("\(n)%", n, prefs.integer(forKey: "size") == n, to: sizes) }
             add("桌宠大小", 0).submenu = sizes
+            let preview = add("试播双手打字", 8)
+            if !pet.canPreviewTyping { preview.action = nil; preview.isEnabled = false }
             _ = add("任务结束铃音", 4, prefs.bool(forKey: "sound"))
             _ = add("定时问候", 5, prefs.bool(forKey: "greet"))
         }
         _ = add(pet.folded ? "展开银铃" : "收起到窗边铃铛", 6)
         menu.addItem(.separator())
         _ = add("退出银铃", 7)
-        NSMenu.popUpContextMenu(menu, with: event, for: pet)
+        return menu
+    }
+    func showMenu(_ event: NSEvent) {
+        NSMenu.popUpContextMenu(makeMenu(), with: event, for: pet)
     }
 
     @objc private func selectItem(_ item: NSMenuItem) {
@@ -395,6 +405,7 @@ final class Companion: NSObject, NSApplicationDelegate {
         case 7:
             prefs.set(LocalBridge.hostKey(), forKey: "pausedHost")
             NSApp.terminate(nil)
+        case 8: pet.previewTyping()
         case 75...130: prefs.set(item.tag, forKey: "size")
         default: break
         }

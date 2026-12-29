@@ -55,6 +55,7 @@ partial class Dragon{
  DateTime retry,latestRow;
  string pathForSelection="";
  void ResetMetrics(){
+  typingPreview=false;
   doneAt=-10000;turnSerial++;turnId=null;ClearTools();
   latestRow=DateTime.MinValue;unread=false;lowUntil=0;pendingAlert="";began=-10000;ClearSpeed();countedAt=DateTime.MinValue;pos=used=cap=0;speed=0;note=pending=file="";finish=activity=start=last=eventTime=celebrate=bonusEnd=DateTime.MinValue;
   active=aborted=false;limits=new Limits();

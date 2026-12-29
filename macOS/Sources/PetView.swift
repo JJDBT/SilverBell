@@ -21,7 +21,22 @@ final class PetView: NSView {
     private let player = FramePlayer(root: FramePlayer.location)
     private var refreshTimer: Timer?
     private var transition: String?
+    private(set) var previewingTyping = false
+    var canPreviewTyping: Bool { !folded && player.canPreviewTyping }
+    func previewTyping() {
+        guard canPreviewTyping else { return }
+        transition = nil
+        trigger &+= 1
+        previewingTyping = true
+        needsDisplay = true
+    }
+    private func finishPreviewIfNeeded(_ now: Int) {
+        if previewingTyping && player.previewEnded(trigger: trigger, ms: now) {
+            previewingTyping = false
+        }
+    }
     func transitionTo(_ name: String?) {
+        previewingTyping = false
         transition = nil
         guard let name, !folded, player.hasOnce(name) else { return }
         trigger &+= 1
@@ -30,6 +45,7 @@ final class PetView: NSView {
     }
     private func advance() {
         let now = Int(ProcessInfo.processInfo.systemUptime * 1000)
+        finishPreviewIfNeeded(now)
         if let name = transition, !player.hasOnce(name) || player.endedOnce(name, trigger: trigger, ms: now) {
             transition = nil
         }
@@ -43,6 +59,7 @@ final class PetView: NSView {
     var trigger = 0
     private var action: String {
         if dragging { return "drag" }
+        if previewingTyping { return "work" }
         if let transition { return transition }
         if let reaction, pose == .happy { return reaction }
         switch pose {
@@ -64,6 +81,10 @@ final class PetView: NSView {
         player.waitForLoader()
     }
     var testAction: String { action }
+    func testPreviewTick(_ ms: Int) {
+        finishPreviewIfNeeded(ms)
+        _ = player.sample(action, trigger: trigger, ms: ms, fallback: pose.rawValue)
+    }
     #endif
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -136,7 +157,7 @@ final class PetView: NSView {
             let size = s.size(withAttributes: a)
             s.draw(at: CGPoint(x: center - size.width / 2, y: 16 - size.height / 2), withAttributes: a)
         }
-        drawText(label, center: 62, color: .white)
+        drawText(previewingTyping ? "试播中" : label, center: 62, color: .white)
         lavender.withAlphaComponent(0.45).setFill()
         NSRect(x: 98, y: 10, width: 1, height: 12).fill()
         drawText(percent, center: 133, color: lavender)
@@ -155,6 +176,7 @@ final class PetView: NSView {
         let dx = p.x - start.x, dy = p.y - start.y
         guard dragging || hypot(dx, dy) > 5 else { return }
         transition = nil
+        previewingTyping = false
         dragging = true
         owner?.hideBubble()
         window?.setFrameOrigin(CGPoint(x: origin.x + dx, y: origin.y + dy))

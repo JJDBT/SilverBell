@@ -27,7 +27,7 @@ partial class Dragon {
         // A poll can span an entire turn with no intervening render.
         trigger=turnSerial;pose=0;
         switch(state) {
-            case 1:pose=1;return "work";
+            case 1:if(typingPreview)trigger=previewSerial;pose=1;return "work";
             case 2:pose=2;return Special&&aborted?"stopped":"low";
             case 3:pose=3;return "done";
             case 4:trigger=greetingAt;pose=4;return "happy";
