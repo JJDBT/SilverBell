@@ -1,4 +1,4 @@
-> **测试分支 2.0.90**　请先读[双端启动说明](LIFECYCLE.md)。新版本移除了 Windows 登录监听器。下方下载和对照表仅适用于已发布的 2.0.1。
+> **测试分支 2.0.90**　请先读[双端启动说明](LIFECYCLE.md)。新版本移除了 Windows 登录监听器，工作动画改用 [P5b 双手打字](docs/typing-p5b.png)。下方下载和对照表仅适用于已发布的 2.0.1。
 
 <div align="center">
 <img src="docs/idle-201.png" alt="银铃的待机姿势" width="180">

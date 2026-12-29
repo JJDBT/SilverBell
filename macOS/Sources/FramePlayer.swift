@@ -53,6 +53,9 @@ final class FramePlayer {
         if let path = env["SILVERBELL_ANIMATIONS"], !path.isEmpty {
             return path.hasPrefix("/") ? URL(fileURLWithPath: path) : nil
         }
+        // A full build owns its animation set. Retain local assets for development builds.
+        if let bundle = Bundle.main.resourceURL?.appendingPathComponent("animations"),
+           FileManager.default.fileExists(atPath: bundle.appendingPathComponent("manifest.json").path) { return bundle }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         if let folder = base?.appendingPathComponent("SilverBell/animations/v1"),
            FileManager.default.fileExists(atPath: folder.appendingPathComponent("manifest.json").path) { return folder }

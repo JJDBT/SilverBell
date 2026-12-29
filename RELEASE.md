@@ -1,4 +1,4 @@
-# SilverBell 2.0.1 构建与发布
+# SilverBell 2.0.90 测试分支构建
 
 ## 版本和素材
 
@@ -12,7 +12,7 @@ git -C runtime rev-parse HEAD
 python3 tools/runtime-pack.py runtime/animations
 ```
 
-Windows 上可将 python3 换成 python。核对提交 `fb70edc1747ab05095ccd1016dabe78760731e5d`。两个平台都只提取清单和引用的 PNG，并按相对路径与逐文件 SHA-256 复核整个包。不要把工坊和个人素材放入构建输入。
+Windows 上可将 python3 换成 python。核对提交 `fb70edc1747ab05095ccd1016dabe78760731e5d`。两个平台都只提取清单和引用的 PNG，并按相对路径与逐文件 SHA-256 复核整个包。构建时只替换 work 动作，使用 artwork/typing 下的 136 张 P5b 双手打字帧。用 python3 tools/runtime-pack.py --candidate 解包后的动画目录 可复核最终摘要。不要把工坊和个人素材放入构建输入。
 
 ## Windows
 
@@ -24,7 +24,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup\Build.ps1 -Anima
 
 Test.ps1 在临时目录编译，使用合成会话、模拟 CLI 与内存登录项验证安装和回退。最后一条命令生成完整安装器和校验清单，输出目录不得已有同名安装器。省略 -Animations 得到静态开发包，不能与同版本发行包混装。
 
-构建时从 source/Release.cs 读取数字版本，编译 DragonDock、登录监听器和安装向导。仅嵌入白名单文件，解出后逐文件比对并用原生播放器验证。Verify.ps1 的 Root 是解出的插件市场目录。仓库不再直接维护二进制插件缓存。
+构建时从 source/Release.cs 读取数字版本，编译 DragonDock 和安装向导。仅嵌入白名单文件，解出后逐文件比对并用原生播放器验证。Verify.ps1 的 Root 是解出的插件市场目录。仓库不再直接维护二进制插件缓存。
 
 ## Apple Silicon Mac
 

@@ -155,9 +155,14 @@ struct UITest {
                     precondition(runtime.sample(name, trigger: 2, ms: ms + 1, fallback: -1).0 === first)
                 }
             }
-            precondition(frameCount == 1317)
+            let work = clips["work"]!["frames"] as! [Object]
+            precondition(frameCount == 1308 && work.count == 136)
+            precondition(work.enumerated().allSatisfy { index, frame in
+                (frame["file"] as? String) == String(format: "typing/%04d.png", index)
+            })
+            precondition(work.reduce(0) { $0 + ($1["ms"] as! Int) } == 4533)
             runtime.cancel()
-            print("OK · all 23 bundled actions, 1317 frames, loop, stop and retrigger")
+            print("OK · all 23 bundled actions, 1308 frames, P5b typing, loop, stop and retrigger")
         }
         let companion = Companion(home: root)
         companion.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))

@@ -7,6 +7,9 @@
 - [原生进程回归](https://github.com/JJDBT/SilverBell/actions/runs/52443163773) 中 Windows 和 Apple Silicon 均已通过。用合成窗口信号驱动实际进程，通信保持打开，末窗口关闭后检查退出。测试构建走独立配置，没有关闭真实会话。Mac 通用包解压后验证了两种架构、临时签名及 23 动作，尚未验证个人 Mac 已登录状态。
 - 后续本地 Windows `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1` 通过 178 项播放器检查和重定向目录升级回退。完整包构建提取并校验 1,009 个文件。两种动作包选择分别渲染，和显式指定同一输入时的 PNG 摘要一致。未在个人电脑安装或设置开机启动。
 
+- [改动前的双架构回归](https://github.com/JJDBT/SilverBell/actions/runs/52443898173) 已在 Windows、Apple Silicon 和 Intel 构建机通过。没有替用户登录或关闭现用桌面。
+- 2026-12-29 纠正工作动画。以 2.0.1 的 R1 为底，仅 work 换为 P5b 白发双手敲键盘。对照原试用包核对全部 136 帧和时长。其余 22 个动作的清单及 876 个图片文件逐项一致。Windows 运行 setup/Build.ps1 -Animations 后解出 1,020 个文件，原生播放器校验 23 项通过。对实际便携入口运行 --preview，看到双手，未指定外置目录。完整包合计 1,308 个定时帧、1,012 张图片。两端解包按同一摘要校验，详见 tools/runtime-pack.py 和分支原生检查。
+
 # SilverBell 2.0.1 验收记录
 
 2026-12-28。以公开的 Windows 1.5.4、macOS 1.6.0 预览版和本地 RC4 为基础。保留原生插件入口和本地数据格式。首要目标是两端能随窗口停靠、展示可信的任务状态、响应触摸，并在收起后通过铃铛召回。好感度来信、模型定制和登录监听器保留为 Windows 扩展。

@@ -55,7 +55,10 @@ try{
   python tools/runtime-pack.py $Animations $frames
   if($LASTEXITCODE){throw 'Release animation digest mismatch'}
   $assets=@(Get-ChildItem -LiteralPath $frames -File -Recurse)
-  if($assets.Count -ne 1003){throw 'Unexpected runtime pack'}
+  if($assets.Count -ne 1013){throw 'Unexpected runtime pack'}
+  $marker=Join-Path $plugin 'bin\use-bundled-art'
+  [IO.File]::WriteAllText($marker,'P5b')
+  $assets+=Get-Item -LiteralPath $marker
   $bundle=@($bundle)+$assets
   # The compiler response file avoids the command-line length limit.
   $rows=foreach($item in $assets){
@@ -81,13 +84,14 @@ try{
  }
  if($Animations){
   $bin=Join-Path $extract 'plugins\silverbell\bin'
-  python tools/runtime-pack.py "$bin\animations"
+  python tools/runtime-pack.py --candidate "$bin\animations"
   if($LASTEXITCODE){throw 'Extracted animations mismatch'}
   & .\tools\Test-Animation.ps1 -Pack "$bin\animations"
   if($env:GITHUB_ACTIONS -eq 'true'){
    python tools/check-bridge.py (Join-Path $extract 'plugins\silverbell')
    if($LASTEXITCODE){throw 'Packaged MCP endpoint failed'}
-   $env:SILVERBELL_ANIMATIONS="$bin\animations"
+   if(!(Test-Path "$bin\use-bundled-art")){throw 'Missing bundled art preference'}
+   $env:SILVERBELL_ANIMATIONS=$null
    $env:CODEX_HOME=Join-Path $work 'empty-profile'
    $preview=Start-Process -FilePath "$bin\DragonDock.exe" -ArgumentList '--preview' -WorkingDirectory $work -WindowStyle Hidden -PassThru
    if(!$preview.WaitForExit(30000) -or $preview.ExitCode -ne 0 -or !(Test-Path "$work\preview.png")){throw 'Packaged Windows preview failed'}
