@@ -61,9 +61,10 @@ partial class Setup {
   if(File.ReadAllText(Path.Combine(local,@"SilverBell\animations\v1\manifest.json"))!="keep")
    throw new Exception("private sidecar modified");
  }
- static void Upgrade(Failure failure,bool custom){
+ static void Upgrade(Failure failure,bool custom,bool packaged=false){
   Isolate();SeedSidecar();
-  market=Path.Combine(local,custom?"checkout":"SilverBell","marketplace-1.5.4");
+  string parent=packaged?Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell"):Path.Combine(local,custom?"checkout":"SilverBell");
+  market=Path.Combine(parent,"marketplace-1.5.4");
   InstallFrom(market);
   var manifest=Path.Combine(market,"plugins","silverbell",".codex-plugin","plugin.json");
   var old=File.ReadAllText(manifest).Replace(ReleaseInfo.Version,"1.5.4");
@@ -83,7 +84,7 @@ partial class Setup {
   reject=Failure.None;Install();Install();CheckFiles(cache,false);
   CheckFiles(Path.Combine(market,prefix),true);
   if(File.ReadAllText(profile)!="100,200,1")throw new Exception("profile changed");
-  var backups=Directory.GetFiles(Path.Combine(local,"SilverBell"),"plugin.json",SearchOption.AllDirectories);
+  var backups=Directory.GetFiles(parent,"plugin.json",SearchOption.AllDirectories);
   if(!Array.Exists(backups,p=>File.ReadAllText(p)==old))throw new Exception("old source not retained");
  }
  static string PackagedManifest(){
@@ -175,6 +176,8 @@ partial class Setup {
   try{Install();}catch(Exception){refused=true;}
   if(!refused||File.ReadAllText(Path.Combine(cache,"unexpected"))!="keep")throw new Exception("foreign file not protected");
   Upgrade(Failure.None,true);
+  Upgrade(Failure.After,false,true);
+  Console.WriteLine("PASS redirected marketplace upgrade, rollback and private data retained");
   UpgradeManifestLineEndings();
   int failures=0;
   foreach(var mode in new[]{Failure.Before,Failure.Partial,Failure.After}){

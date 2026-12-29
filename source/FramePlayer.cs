@@ -75,12 +75,16 @@ internal sealed class FramePlayer : IDisposable {
             if(!Regex.IsMatch(development,@"^[a-zA-Z]:[\\/]"))return null;
             return development;
         }
+        // Per-copy preference: a portable build may select its packaged set
+        // without moving the user's originals or changing other installations.
+        var builtin=Path.Combine(beside,"animations");
+        if(File.Exists(Path.Combine(beside,"use-bundled-art"))&&File.Exists(Path.Combine(builtin,"manifest.json")))return builtin;
         var path=Path.Combine(local,"SilverBell","animations","v1");
         if(File.Exists(Path.Combine(path,"manifest.json")))return path;
         // A desktop packaged install can redirect the user's external artwork.
         // Both launch paths must prefer that user's approved pack to bundled art.
         var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell\animations\v1");
-        return File.Exists(Path.Combine(redirected,"manifest.json"))?redirected:Path.Combine(beside,"animations");
+        return File.Exists(Path.Combine(redirected,"manifest.json"))?redirected:builtin;
     }
     const int MaxMemory = 192 * 1024 * 1024;
     internal int Count { get { lock(gate){int n=0;foreach(var c in clips.Values)if(!c.failed)n++;return n;} } }

@@ -120,7 +120,12 @@ partial class Dragon {
  string op=args.Length==0?"--together":args[0];
  if(op=="--together"){if(!LocalBridge.OpenTogether())return;op="--show";}
  if(!HandleEntry(op))return;
- bool first;using(var mutex=new System.Threading.Mutex(true,"Local\\DragonDock-v1",out first)){
+#if SILVER_HOST_TEST
+ string instance=Label+"instance";
+#else
+ string instance=@"Local\DragonDock-v1";
+#endif
+ bool first;using(var mutex=new System.Threading.Mutex(true,instance,out first)){
  if(!first&&op!="--preview")return;
  using(var app=new Dragon()){
  if(args.Length==1&&args[0]=="--preview"){

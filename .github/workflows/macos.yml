@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: silver-universal-${{ github.ref }}
+  group: silver-universal-26-${{ github.ref }}
   cancel-in-progress: true
 env:
   ART_REV: fb70edc1747ab05095ccd1016dabe78760731e5d
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-26]
+        runner: [macos-26-intel, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:

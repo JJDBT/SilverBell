@@ -125,6 +125,14 @@ sealed partial class Setup:Form {
    CheckFiles(folder,true);AddPlugin();return;
   }
   var parent=Path.Combine(local,"SilverBell");
+  // Codex returns the resolved absolute path for marketplaces created inside
+  // its MSIX container, even when installed from the regular LocalAppData path.
+  var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell");
+  if(String.Equals(Path.GetDirectoryName(existing),redirected,StringComparison.OrdinalIgnoreCase)){
+   for(var d=new DirectoryInfo(redirected); d!=null&&!String.Equals(local,d.FullName,StringComparison.OrdinalIgnoreCase); d=d.Parent)
+    if((d.Attributes&FileAttributes.ReparsePoint)!=0)throw new Exception("插件源目录包含链接，已停止更新。");
+   parent=redirected;
+  }
   if(!String.Equals(Path.GetDirectoryName(existing),parent,StringComparison.OrdinalIgnoreCase)||
      !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(existing),@"^marketplace-\d+\.\d+\.\d+(-[0-9a-f]{32})?$"))
    throw new Exception("请先更新自定义银铃插件源。向导只会更新自己创建的目录。");

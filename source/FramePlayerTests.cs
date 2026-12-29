@@ -161,6 +161,15 @@ class FramePlayerTests {
             Directory.CreateDirectory(side);
             File.WriteAllText(Path.Combine(side,"manifest.json"),src);
             Expect(FramePlayer.Location(root,root,null)==side,"private precedence");
+            var choice=Path.Combine(root,"use-bundled-art");
+            File.WriteAllText(choice,"");
+            Expect(FramePlayer.Location(root,root,null)==side,"incomplete built-in must not hide personal pack");
+            var shipped=Path.Combine(root,"animations");
+            Directory.CreateDirectory(shipped);
+            File.WriteAllText(Path.Combine(shipped,"manifest.json"),src);
+            Expect(FramePlayer.Location(root,root,null)==shipped,"opt in to packaged artwork for this copy");
+            File.Delete(choice);
+            Expect(FramePlayer.Location(root,root,null)==side,"per-copy preference is reversible");
             Expect(FramePlayer.Location(root,root,root)==root&&FramePlayer.Location(root,root,"../test")==null,"test override");
             var window=src.Replace("\"loop\":false","\"loop\":false,\"startMs\":60,\"playMs\":10");
             File.WriteAllText(path,window);

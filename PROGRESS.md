@@ -4,6 +4,9 @@
 - Windows 的 2.0.1 基线和去除登录项后的 Test.ps1 已通过。独立配置使用真实 Codex app-server 初始化、创建两个本地空会话，未发送用户请求。只靠 SessionStart 没有观察到启动。改用插件本地工具后，两个会话共用一只桌宠。模拟关闭时，测试用标识因路径中额外的点号不一致；规范化路径后，在服务仍运行时桌宠及通信进程均退出。
 - 试验范围不等于已登录的桌面冷启动。未登录的独立桌面窗口没有触发插件。保留可选的联合入口解决首页触发不确定性。不更改原图标和现用安装。[首轮 Windows 和 Apple Silicon 构建](https://github.com/JJDBT/SilverBell/actions/runs/52442596569) 的完整包通过了正式素材回归和无宿主通信入口检查。新增 Windows Test.ps1 的 175 项播放检查、双端 tools/check-lifetime.py 合成窗口信号回归，覆盖等待、短暂切换、末窗口退出、通信仍打开时进程终止。本机 Windows 已通过。双端 CI 验证见 [测试分支](https://github.com/JJDBT/SilverBell/actions/workflows/macos.yml?query=branch%3Afeature%2Fplugin-lifecycle)。
 
+- [原生进程回归](https://github.com/JJDBT/SilverBell/actions/runs/52443163773) 中 Windows 和 Apple Silicon 均已通过。用合成窗口信号驱动实际进程，通信保持打开，末窗口关闭后检查退出。测试构建走独立配置，没有关闭真实会话。Mac 通用包解压后验证了两种架构、临时签名及 23 动作，尚未验证个人 Mac 已登录状态。
+- 后续本地 Windows `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1` 通过 178 项播放器检查和重定向目录升级回退。完整包构建提取并校验 1,009 个文件。两种动作包选择分别渲染，和显式指定同一输入时的 PNG 摘要一致。未在个人电脑安装或设置开机启动。
+
 # SilverBell 2.0.1 验收记录
 
 2026-12-28。以公开的 Windows 1.5.4、macOS 1.6.0 预览版和本地 RC4 为基础。保留原生插件入口和本地数据格式。首要目标是两端能随窗口停靠、展示可信的任务状态、响应触摸，并在收起后通过铃铛召回。好感度来信、模型定制和登录监听器保留为 Windows 扩展。
