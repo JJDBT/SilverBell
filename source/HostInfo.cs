@@ -13,7 +13,15 @@ partial class Dragon {
 #if SILVER_TEST
  static readonly string dataFolder=Path.GetFullPath("test-only/profile");
 #else
- static readonly string dataFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DragonDock");
+ static readonly string dataFolder=ProfileFolder();
+ static string ProfileFolder(){
+  string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+  var direct=Path.Combine(local,"DragonDock");
+  var packaged=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\DragonDock");
+  if(!File.Exists(Path.Combine(direct,"companionship.json"))&&File.Exists(Path.Combine(packaged,"companionship.json")))
+   return packaged;
+  return direct;
+ }
 #endif
 #endif
  static string PauseFile{get{return Path.Combine(dataFolder,"session-pause.txt");}}

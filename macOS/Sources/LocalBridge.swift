@@ -21,14 +21,23 @@ struct HostLifetime {
 
 enum LocalBridge {
     static let hostID = "com.openai.codex"
-    private static let petID = "local.silverbell.companion"
+    private static let petID = Bundle.main.bundleIdentifier ?? "local.silverbell.companion"
+    #if SILVER_HOST_TEST
+    static func lab(_ item: String) -> URL {
+        URL(fileURLWithPath: ProcessInfo.processInfo.environment["CODEX_HOME"]!).appendingPathComponent(item)
+    }
+    #endif
     static func openHost() -> Bool {
         if !codexWindows().frames.isEmpty { return true }
+        #if SILVER_HOST_TEST
+        return FileManager.default.createFile(atPath: lab("requested").path, contents: nil)
+        #else
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: hostID) else { return false }
         NSWorkspace.shared.openApplication(at: url, configuration: .init()) { _, error in
             if error != nil { NSApp.terminate(nil) }
         }
         return true
+        #endif
     }
     private static func pet() -> NSRunningApplication? {
         NSRunningApplication.runningApplications(withBundleIdentifier: petID).first {
@@ -49,6 +58,7 @@ enum LocalBridge {
         if paused() { return }
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.activates = false
+        cfg.createsNewApplicationInstance = true
         cfg.arguments = ["--session"]
         if let home = ProcessInfo.processInfo.environment["CODEX_HOME"] { cfg.environment = ["CODEX_HOME":home] }
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { app, _ in

@@ -154,6 +154,10 @@ class FramePlayerTests {
             }
             string side=Path.Combine(root,"SilverBell","animations","v1");
             Expect(FramePlayer.Location(root,root,null)==Path.Combine(root,"animations"),"no pack");
+            var packaged=Path.Combine(root,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell\animations\v1");
+            Directory.CreateDirectory(packaged);
+            File.WriteAllText(Path.Combine(packaged,"manifest.json"),src);
+            Expect(FramePlayer.Location(root,root,null)==packaged,"packaged private art before bundled art");
             Directory.CreateDirectory(side);
             File.WriteAllText(Path.Combine(side,"manifest.json"),src);
             Expect(FramePlayer.Location(root,root,null)==side,"private precedence");

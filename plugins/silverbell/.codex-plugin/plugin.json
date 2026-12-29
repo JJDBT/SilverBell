@@ -7,7 +7,7 @@
   "interface": {
     "displayName": "银铃 · SilverBell",
     "shortDescription": "跟随 Codex 的银龙桌宠，全屏完成提醒、互动铃音与本地陪伴手账。",
-    "longDescription": "在安装向导中启用窗口陪伴后，打开 Codex 就能见到银铃，无需发送消息。关闭最后一个 Codex 窗口后桌宠退出。可在向导中关闭当前用户的登录监听。",
+    "longDescription": "Codex 连接本地插件时自动尝试唤起银铃。需要直接打开首页时，用向导的「一起打开」。关闭最后一个 Codex 窗口，银铃随之退出。无需登录启动项。",
     "category": "Productivity",
     "brandColor": "#8464BA",
     "composerIcon": "./assets/silverbell.png",

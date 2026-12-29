@@ -92,6 +92,10 @@ final class Companion: NSObject, NSApplicationDelegate {
         case .show:
             pet.transitionTo("entry")
             window.orderFrontRegardless()
+            #if SILVER_HOST_TEST
+            precondition(window.isVisible)
+            try! String(getpid()).write(to: LocalBridge.lab("shown"), atomically: true, encoding: .utf8)
+            #endif
         case .stay: break
         case .quit:
             if inDialog { NSApp.abortModal() }

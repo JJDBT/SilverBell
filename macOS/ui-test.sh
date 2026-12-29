@@ -24,3 +24,11 @@ cp -R plugins/silverbell-mac/SilverBell.app/Contents/Resources/* "$testapp/Conte
 swiftc -O -D SILVER_TEST -module-cache-path "$PWD/build/cache" Sources/{PetView,Companion,Session,FramePlayer,LocalBridge}.swift Tests/UITest.swift -o "$testapp/Contents/MacOS/SilverBell"
 codesign --force --sign - "$testapp"
 "$testapp/Contents/MacOS/SilverBell" "$PWD/build"
+# Isolated app identity, synthetic host presence and real AppKit / stdio lifetimes.
+hostapp="$(mktemp -d "$PWD/build/lifetime.XXXXXX")/SilverBellHostTest.app"
+mkdir -p "$hostapp/Contents/MacOS" "$hostapp/Contents/Resources"
+cp "$testapp/Contents/Info.plist" "$hostapp/Contents/"
+cp "$testapp/Contents/Resources/"{pet.png,extra.png,lines.json} "$hostapp/Contents/Resources/"
+swiftc -O -D SILVER_HOST_TEST -module-cache-path "$PWD/build/cache" Sources/*.swift -o "$hostapp/Contents/MacOS/SilverBell"
+codesign --force --sign - "$hostapp"
+python3 ../tools/check-lifetime.py "$hostapp/Contents/MacOS/SilverBell"

@@ -180,6 +180,10 @@ struct DesktopWindows {
 }
 func codexFrame() -> CGRect? { codexWindows().host }
 func codexWindows() -> DesktopWindows {
+    #if SILVER_HOST_TEST
+    guard FileManager.default.fileExists(atPath: LocalBridge.lab("window").path) else { return DesktopWindows() }
+    return DesktopWindows(frames:[CGRect(x: 52, y: 52, width: 640, height: 480)], identifiers:[7])
+    #else
     var result = DesktopWindows()
     let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: "com.openai.codex").map(\.processIdentifier))
     guard !pids.isEmpty, let top = NSScreen.screens.first?.frame.maxY,
@@ -195,6 +199,7 @@ func codexWindows() -> DesktopWindows {
         result.frames.append(CGRect(x: x, y: top - y - h, width: w, height: h))
     }
     return result
+    #endif
 }
 
 func screenArea(_ rect: CGRect) -> CGRect {

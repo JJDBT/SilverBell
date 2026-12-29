@@ -1,3 +1,5 @@
+> **以下是 2.0.1 正式版说明。** 2.0.90 测试版使用[新的启动方式](LIFECYCLE.md)，无需 Windows 登录启动项。
+
 # 安装银铃 · Windows x64
 
 使用 Mac？请转到 [macOS 安装指南](macOS/README.md)。两套安装包不能混用。

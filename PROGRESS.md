@@ -2,7 +2,7 @@
 
 - [范围和手动验收](LIFECYCLE.md)。目标是双端无需发送消息、最后一个窗口关闭后退出、无开机常驻。沿用现有原生应用和 Codex 本地插件接口。
 - Windows 的 2.0.1 基线和去除登录项后的 Test.ps1 已通过。独立配置使用真实 Codex app-server 初始化、创建两个本地空会话，未发送用户请求。只靠 SessionStart 没有观察到启动。改用插件本地工具后，两个会话共用一只桌宠。模拟关闭时，测试用标识因路径中额外的点号不一致；规范化路径后，在服务仍运行时桌宠及通信进程均退出。
-- 试验范围不等于已登录的桌面冷启动。未登录的独立桌面窗口没有触发插件。保留可选的联合入口解决首页触发不确定性。不更改原图标和现用安装。双端 CI 验证见 [测试分支](https://github.com/JJDBT/SilverBell/actions/workflows/macos.yml?query=branch%3Afeature%2Fplugin-lifecycle)。
+- 试验范围不等于已登录的桌面冷启动。未登录的独立桌面窗口没有触发插件。保留可选的联合入口解决首页触发不确定性。不更改原图标和现用安装。[首轮 Windows 和 Apple Silicon 构建](https://github.com/JJDBT/SilverBell/actions/runs/52442596569) 的完整包通过了正式素材回归和无宿主通信入口检查。新增 Windows Test.ps1 的 175 项播放检查、双端 tools/check-lifetime.py 合成窗口信号回归，覆盖等待、短暂切换、末窗口退出、通信仍打开时进程终止。本机 Windows 已通过。双端 CI 验证见 [测试分支](https://github.com/JJDBT/SilverBell/actions/workflows/macos.yml?query=branch%3Afeature%2Fplugin-lifecycle)。
 
 # SilverBell 2.0.1 验收记录
 

@@ -129,6 +129,7 @@ partial class Dragon {
 #if SILVER_HOST_TEST
  if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"render"))){
   app.StartControl(false);
+  File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"shown"),Process.GetCurrentProcess().Id.ToString());
   app.pulse.Dispose();app.pulse=new Timer();
   app.pulse.Interval=150;
   app.pulse.Tick+=(s,e)=>app.ControlTick(Environment.TickCount & Int32.MaxValue);
