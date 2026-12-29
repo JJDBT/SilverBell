@@ -32,8 +32,7 @@ final class Companion: NSObject, NSApplicationDelegate {
     private var lastAwake = Date()
     private var inDialog = false
     private let launched = Date()
-    private var sawCodex = false
-    private var absentTicks = 0
+    private var lifetime = HostLifetime()
     private var position: CGPoint?
     private var follow: Bool { !prefs.bool(forKey: "free") }
     private var left: Bool { prefs.bool(forKey: "left") }
@@ -60,9 +59,17 @@ final class Companion: NSObject, NSApplicationDelegate {
         if let url = Bundle.main.url(forResource: "lines", withExtension: "json"), let data = try? Data(contentsOf: url) {
             lines = (try? JSONDecoder().decode([String: [String]].self, from: data)) ?? [:]
         }
+        #if !SILVER_TEST
+        if !CommandLine.arguments.contains("--session") && !LocalBridge.openHost() {
+            let alert = NSAlert()
+            alert.messageText = "找不到 Codex 桌面应用"
+            alert.informativeText = "请先安装 Codex 桌面应用，再打开银铃。"
+            alert.runModal()
+            NSApp.terminate(nil)
+            return
+        }
+        #endif
         tick()
-        pet.transitionTo("entry")
-        window.orderFrontRegardless()
         timer = Timer.scheduledTimer(withTimeInterval: 0.55, repeats: true) { [weak self] _ in self?.tick() }
         timer?.tolerance = 0.12
     }
@@ -74,13 +81,23 @@ final class Companion: NSObject, NSApplicationDelegate {
     }
 
     private func tick() {
-        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.openai.codex").isEmpty
-        if running { sawCodex = true; absentTicks = 0 }
-        else if sawCodex {
-            absentTicks += 1
-            if absentTicks >= 6 && !inDialog { NSApp.terminate(nil); return }
-        }
         let desktop = codexWindows()
+        #if SILVER_TEST
+        let available = true
+        #else
+        let available = !desktop.frames.isEmpty
+        #endif
+        switch lifetime.step(window: available, expired: Date().timeIntervalSince(launched) >= 30) {
+        case .wait: return
+        case .show:
+            pet.transitionTo("entry")
+            window.orderFrontRegardless()
+        case .stay: break
+        case .quit:
+            if inDialog { NSApp.abortModal() }
+            NSApp.terminate(nil)
+            return
+        }
         if follow || pet.folded { host = desktop.host }
         place()
         if Date() > replyUntil && !pet.playingReaction { hideBubble() }
@@ -371,7 +388,9 @@ final class Companion: NSObject, NSApplicationDelegate {
         case 4: prefs.set(!prefs.bool(forKey: "sound"), forKey: "sound")
         case 5: prefs.set(!prefs.bool(forKey: "greet"), forKey: "greet")
         case 6: toggleFold()
-        case 7: NSApp.terminate(nil)
+        case 7:
+            prefs.set(LocalBridge.hostKey(), forKey: "pausedHost")
+            NSApp.terminate(nil)
         case 75...130: prefs.set(item.tag, forKey: "size")
         default: break
         }

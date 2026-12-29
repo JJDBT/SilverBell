@@ -36,6 +36,10 @@ for root, name in [(repo, "silverbell"), (mac, "silverbell-mac")]:
     metadata = load(plugin / ".codex-plugin/plugin.json")
     check(metadata["name"] == name, name + " identity")
     check(metadata["version"] == version, name + " version")
+    check(metadata.get("mcpServers") == "./.mcp.json", name + " MCP manifest")
+    target = "./bin/DragonDock.exe" if root == repo else "./SilverBell.app/Contents/MacOS/SilverBell"
+    check(load(plugin / ".mcp.json")["mcpServers"] == {"silverbell": {
+        "command": target, "args": ["--mcp"], "cwd": "."}}, name + " stdio entry")
     check((plugin / "skills" / name / "SKILL.md").is_file(), name + " skill")
 art = (repo / "ARTWORK.md").read_text(encoding="utf-8-sig")
 for name in ("pet.png", "extra.png"):

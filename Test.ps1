@@ -11,9 +11,6 @@ function Invoke-TestStep([string]$tool,[string[]]$parameters=@()){
 }
 try {
  $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
- Copy-Item (Join-Path $PSScriptRoot 'setup\WindowState*.cs') $work
- Invoke-TestStep $compiler @('/nologo','WindowStateTest.cs','WindowState.cs')
- Invoke-TestStep '.\WindowStateTest.exe'
  Invoke-TestStep $compiler @('/nologo','/r:System.Web.Extensions.dll','CapsuleTest.cs','Capsule.cs')
  Invoke-TestStep '.\CapsuleTest.exe'
  Invoke-TestStep $compiler @('/nologo','BellLayoutTest.cs','BellLayout.cs')

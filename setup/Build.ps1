@@ -22,7 +22,7 @@ Push-Location $repo
 try{
  # Never sweep unreviewed files into an installer from a developer checkout.
  foreach($name in '.agents/plugins/marketplace.json','plugins/silverbell/.codex-plugin/plugin.json',
-                  'plugins/silverbell/assets/silverbell.png','plugins/silverbell/skills/silverbell/SKILL.md'){
+                  'plugins/silverbell/.mcp.json','plugins/silverbell/assets/silverbell.png','plugins/silverbell/skills/silverbell/SKILL.md'){
   $dest=Join-Path $stage $name
   New-Item -Type Directory -Path (Split-Path $dest) -Force|Out-Null
   Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $dest
@@ -37,7 +37,6 @@ try{
  & "$work\src\build.cmd"
  if($LASTEXITCODE){throw 'Pet build failed'}
  Copy-Item "$work\src\DragonDock.exe" "$plugin\bin"
- Compile @('/target:winexe','/define:WATCHER',"/out:$plugin\bin\SilverBellWindow.exe",'source\Release.cs','source\HostInfo.cs','setup\WindowState.cs','setup\WindowWatch.cs')
  & .\Verify.ps1 -Root $stage -ExpectedVersion $version
  if($LASTEXITCODE){throw 'Staged verification failed'}
  $params=@('/r:System.Web.Extensions.dll','source\Release.cs','setup\Setup.cs','setup\Window.cs','setup\Activation.cs')
@@ -86,6 +85,8 @@ try{
   if($LASTEXITCODE){throw 'Extracted animations mismatch'}
   & .\tools\Test-Animation.ps1 -Pack "$bin\animations"
   if($env:GITHUB_ACTIONS -eq 'true'){
+   python tools/check-bridge.py (Join-Path $extract 'plugins\silverbell')
+   if($LASTEXITCODE){throw 'Packaged MCP endpoint failed'}
    $env:SILVERBELL_ANIMATIONS="$bin\animations"
    $env:CODEX_HOME=Join-Path $work 'empty-profile'
    $preview=Start-Process -FilePath "$bin\DragonDock.exe" -ArgumentList '--preview' -WorkingDirectory $work -WindowStyle Hidden -PassThru

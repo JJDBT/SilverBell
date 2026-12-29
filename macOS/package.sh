@@ -20,6 +20,7 @@ cp README.md TESTING.md ../NOTICE.md ../LICENSE "$root/"
 # Include only the expected plugin tree and the just-built application.
 source_plugin=plugins/silverbell-mac
 mkdir -p "$root/$source_plugin/.codex-plugin" "$root/$source_plugin/skills/silverbell-mac"
+cp "$source_plugin/.mcp.json" "$root/$source_plugin/"
 cp "$source_plugin/.codex-plugin/plugin.json" "$root/$source_plugin/.codex-plugin/"
 cp "$source_plugin/skills/silverbell-mac/SKILL.md" "$root/$source_plugin/skills/silverbell-mac/"
 ditto "$source_plugin/SilverBell.app" "$root/$source_plugin/SilverBell.app"
@@ -32,6 +33,7 @@ if [[ -n "${SILVERBELL_PACK:-}" ]]; then
 else
   test ! -e "$app/Contents/Resources/animations"
 fi
+test -s "$plugin/.mcp.json"
 test -s "$plugin/.codex-plugin/plugin.json"
 test -s "$plugin/skills/silverbell-mac/SKILL.md"
 test -s "$out/check/$name/.agents/plugins/marketplace.json"
@@ -50,6 +52,7 @@ CODEX_HOME="$empty" "$app/Contents/MacOS/SilverBell" --status > "$out/status.txt
 test "$result" = 1
 grep -q "上下文" "$out/status.txt"
 echo "OK · extracted executable disconnected status"
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then python3 ../tools/check-bridge.py "$plugin"; fi
 cd "$out"
 shasum -a 256 "$name.zip" | tee SHA256SUMS-macOS.txt
 echo "$out"

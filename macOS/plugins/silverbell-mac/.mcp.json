@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "silverbell": {
+      "command": "./SilverBell.app/Contents/MacOS/SilverBell",
+      "args": [
+        "--mcp"
+      ],
+      "cwd": "."
+    }
+  }
+}

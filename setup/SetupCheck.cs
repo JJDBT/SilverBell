@@ -5,13 +5,13 @@ sealed class TestRunKey:IDisposable {
  internal static readonly TestRunKey CurrentUser=new TestRunKey();
  internal static object value;
  internal TestRunKey OpenSubKey(string path,bool write=false){return this;}
- internal TestRunKey CreateSubKey(string path){return this;}
+
  internal object GetValue(string name){return value;}
  internal Microsoft.Win32.RegistryValueKind GetValueKind(string name){
   return value is string?Microsoft.Win32.RegistryValueKind.String:Microsoft.Win32.RegistryValueKind.DWord;
  }
  internal void DeleteValue(string name,bool missing){value=null;}
- internal void SetValue(string name,string data,Microsoft.Win32.RegistryValueKind kind){value=data;}
+
  public void Dispose(){}
 }
 sealed class TestSignal:IDisposable {
@@ -20,9 +20,7 @@ sealed class TestSignal:IDisposable {
  public void Dispose(){}
 }
 sealed class TestWatcher:IDisposable {
- internal static bool fail;
- internal static TestWatcher Start(System.Diagnostics.ProcessStartInfo info){return new TestWatcher();}
- internal bool WaitForExit(int ms){return fail;}
+ internal static TestWatcher Start(System.Diagnostics.ProcessStartInfo info){throw new Exception("Unexpected installer launch");}
  public void Dispose(){}
 }
 partial class Setup {
@@ -147,33 +145,25 @@ partial class Setup {
   }
   SeedSidecar();
   string prior="\""+Path.Combine(local,@"SilverBell\1.5.4\SilverBellWindow.exe")+"\" \""+home+"\"";
-  int failures=0;
-  foreach(string previous in new[]{null,prior}){
-   TestRunKey.value=previous;TestWatcher.fail=true;
-   bool failed=false;
-   try{Enable();}catch(Exception){failed=true;}
-   if(!failed||!File.Exists(watch)||!object.Equals(TestRunKey.value,previous)){
-    Console.Error.WriteLine("FAIL watcher launch rollback "+(previous==null?"fresh":"upgrade"));failures++;
-   }
-  }
-  TestWatcher.fail=false;
-  foreach(object conflict in new object[]{prior.Replace(home+"\"",home+"-other\""),prior.Replace("SilverBellWindow.exe","other.exe"),prior.Replace("1.5.4","3.0.0"),123}){
-   TestRunKey.value=conflict;
-   bool blocked=false;
-   try{Enable();}catch(Exception){blocked=true;}
-   if(!blocked||!object.Equals(TestRunKey.value,conflict)){Console.Error.WriteLine("FAIL overwrote conflicting login entry");failures++;}
-  }
   TestRunKey.value=prior;
-  Enable();Enable();
-  if(!WatchEnabled())throw new Exception("watcher not enabled");
-  Disable();CheckSidecar();
-  if(TestRunKey.value!=null)throw new Exception("watcher not disabled");
-  if(failures!=0)throw new Exception("login checks failed: "+failures);
-  Console.WriteLine("PASS wizard cancel, login conflicts, failed watcher rollback, upgrade, repair and disable (memory-only Run key and simulated process)");
+  reject=Failure.Before;
+  try{Enable();throw new Exception("Expected install failure");}catch(IOException){}
+  if(!object.Equals(TestRunKey.value,prior))throw new Exception("Lost old login entry on failed install");
+  reject=Failure.None;
+  Enable(); Enable();
+  if(TestRunKey.value!=null)throw new Exception("Legacy watcher retained or recreated");
+  foreach(object other in new object[]{prior.Replace(home+"\"",home+"-other\""),prior.Replace("SilverBellWindow.exe","other.exe"),prior.Replace("1.5.4","3.0.0"),123}){
+   TestRunKey.value=other;
+   Enable();
+   if(!object.Equals(TestRunKey.value,other))throw new Exception("Changed unrelated login entry");
+  }
+  TestRunKey.value=null;
+  CheckSidecar();
+  Console.WriteLine("PASS wizard cancel, no login startup, owned legacy cleanup after install only, foreign values kept");
  }
  public static void RunTest(){
   var expected=new[]{".agents/plugins/marketplace.json",prefix+".codex-plugin/plugin.json",
-   prefix+"assets/silverbell.png",prefix+"bin/DragonDock.exe",prefix+"bin/SilverBellWindow.exe",
+   prefix+"assets/silverbell.png",prefix+"bin/DragonDock.exe",prefix+".mcp.json",
    prefix+"skills/silverbell/SKILL.md"};
   if(files.Length!=expected.Length||!Array.TrueForAll(expected,item=>Array.IndexOf(files,item)>=0))
    throw new Exception("Unexpected installer payload");
@@ -191,7 +181,7 @@ partial class Setup {
    try{Upgrade(mode,false);CheckSidecar();}catch(Exception e){Console.Error.WriteLine("FAIL "+e.Message);failures++;}
   }
   if(failures!=0)throw new Exception("upgrade rollback paths failed: "+failures);
-  Console.WriteLine("PASS private animation sidecar retained across disable and upgrade retries");
+  Console.WriteLine("PASS private animation sidecar retained across install and upgrade retries");
   File.WriteAllText(Path.Combine(cache,"unexpected"),"");
   try{Install();}catch(Exception){
    if(!File.Exists(Path.Combine(cache,"unexpected")))throw new Exception("removed unknown data");

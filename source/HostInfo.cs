@@ -5,14 +5,16 @@ using System.Threading;
 using System.Windows.Forms;
 partial class Dragon {
  static readonly int localSession=System.Diagnostics.Process.GetCurrentProcess().SessionId;
-#if WATCHER
- [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-#endif
+#if SILVER_HOST_TEST
+ static readonly string Label=@"Local\SilverBell-Lab-"+Path.GetFileName(Path.GetDirectoryName(Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar)))+"-";
+ static readonly string dataFolder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-profile");
+#else
  const string Label=@"Local\SilverBell-v1-";
 #if SILVER_TEST
  static readonly string dataFolder=Path.GetFullPath("test-only/profile");
 #else
  static readonly string dataFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DragonDock");
+#endif
 #endif
  static string PauseFile{get{return Path.Combine(dataFolder,"session-pause.txt");}}
  static string Config{
@@ -38,6 +40,10 @@ partial class Dragon {
   return false;
  }
  static string Desktop(){
+#if SILVER_HOST_TEST
+  if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"real-window")))
+   return File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"window"))?"lab":"";
+#endif
   foreach(var name in new[]{"ChatGPT","Codex"}){
    var processes=Process.GetProcessesByName(name);
    try{

@@ -114,19 +114,34 @@ partial class Dragon {
  pulse.Tick+=(s,e)=>Step();
  }
  [STAThread] static void Main(string[] args){
+ LocalBridge.SetHome();
+ if(args.Length==1&&args[0]=="--mcp"){LocalBridge.Run();return;}
  SetProcessDPIAware();Application.EnableVisualStyles();
- string op=args.Length==0?"--show":args[0];if(!HandleEntry(op))return;
+ string op=args.Length==0?"--together":args[0];
+ if(op=="--together"){if(!LocalBridge.OpenTogether())return;op="--show";}
+ if(!HandleEntry(op))return;
  bool first;using(var mutex=new System.Threading.Mutex(true,"Local\\DragonDock-v1",out first)){
  if(!first&&op!="--preview")return;
  using(var app=new Dragon()){
  if(args.Length==1&&args[0]=="--preview"){
  app.frames.Prepare("work");app.sample=1;app.active=true;app.start=DateTime.UtcNow;app.note="正在检查任务进度和额度提示，稍后会把结果告诉你。";app.speed=32.5;app.used=28000;app.cap=100000;app.limits.shortTerm.pct=82;app.limits.weekly.pct=64;app.last=DateTime.Today.AddHours(12);
  using(var b=app.Effects(0,9999))b.Save("preview.png",System.Drawing.Imaging.ImageFormat.Png);return;}
+#if SILVER_HOST_TEST
+ if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"render"))){
+  app.StartControl(false);
+  app.pulse.Dispose();app.pulse=new Timer();
+  app.pulse.Interval=150;
+  app.pulse.Tick+=(s,e)=>app.ControlTick(Environment.TickCount & Int32.MaxValue);
+  app.pulse.Start();
+  try{Application.Run();}finally{LocalBridge.Detached();}
+  return;
+ }
+#endif
  app.StartControl(op=="--settings");app.pulse.Interval=40;
  if(op=="--bell")app.Collapse();
  app.Step();app.pulse.Start();
 
- Application.Run();}
+ try{Application.Run();}finally{LocalBridge.Detached();}}
  }}
 }
 

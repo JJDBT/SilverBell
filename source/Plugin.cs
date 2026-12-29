@@ -30,6 +30,7 @@ partial class Dragon {
   lost=Desktop().Length==0?lost+1:0;
   disabled=PluginEnabled()?0:disabled+1;
   if(lost<3&&disabled<2)return true;
+  LocalBridge.Detached();
   Application.Exit();return false;
  }
  static bool HandleEntry(string op){

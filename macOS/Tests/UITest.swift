@@ -11,6 +11,15 @@ private extension FramePlayer {
 @main
 struct UITest {
     static func main() throws {
+        var lifetime = HostLifetime()
+        precondition(lifetime.step(window: false) == .wait)
+        precondition(lifetime.step(window: false, expired: true) == .quit)
+        precondition(lifetime.step(window: true) == .show)
+        precondition(lifetime.step(window: false) == .stay)
+        precondition(lifetime.step(window: true) == .stay)
+        for _ in 0..<5 { precondition(lifetime.step(window: false) == .stay) }
+        precondition(lifetime.step(window: false) == .quit)
+        print("OK · cold launch, transient absence, last window closed and startup timeout")
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)

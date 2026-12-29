@@ -10,6 +10,10 @@ if CommandLine.arguments.contains("--status") {
     exit(snapshot.id.isEmpty ? 1 : 0)
 }
 
+if CommandLine.arguments.contains("--mcp") { LocalBridge.serve() }
+let automatic = CommandLine.arguments.contains("--session")
+if automatic && (LocalBridge.paused() || codexWindows().frames.isEmpty) { exit(0) }
+if !automatic { UserDefaults.standard.removeObject(forKey: "pausedHost") }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let companion = Companion(home: home)
