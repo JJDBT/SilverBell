@@ -8,7 +8,9 @@
 - 后续本地 Windows `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1` 通过 178 项播放器检查和重定向目录升级回退。完整包构建提取并校验 1,009 个文件。两种动作包选择分别渲染，和显式指定同一输入时的 PNG 摘要一致。未在个人电脑安装或设置开机启动。
 
 - [改动前的双架构回归](https://github.com/JJDBT/SilverBell/actions/runs/52443898173) 已在 Windows、Apple Silicon 和 Intel 构建机通过。没有替用户登录或关闭现用桌面。
-- 2026-12-29 纠正工作动画。以 2.0.1 的 R1 为底，仅 work 换为 P5b 白发双手敲键盘。对照原试用包核对全部 136 帧和时长。其余 22 个动作的清单及 876 个图片文件逐项一致。Windows 运行 setup/Build.ps1 -Animations 后解出 1,020 个文件，原生播放器校验 23 项通过。对实际便携入口运行 --preview，看到双手，未指定外置目录。完整包合计 1,308 个定时帧、1,012 张图片。两端解包按同一摘要校验，详见 tools/runtime-pack.py 和分支原生检查。
+- 2026-12-29 [第一轮打字修正](https://github.com/JJDBT/SilverBell/actions/runs/52445334985) 在 Windows 和两种 Mac 架构通过。此轮已被下方的 R2 取代。以 2.0.1 的 R1 为底，仅 work 换为 P5b 白发双手敲键盘。对照原试用包核对全部 136 帧和时长。其余 22 个动作的清单及 876 个图片文件逐项一致。Windows 运行 setup/Build.ps1 -Animations 后解出 1,020 个文件，原生播放器校验 23 项通过。对实际便携入口运行 --preview，看到双手，未指定外置目录。完整包合计 1,308 个定时帧、1,012 张图片。两端解包按同一摘要校验，详见 tools/runtime-pack.py 和分支原生检查。
+
+- 2026-12-29 改用项目统一的 [R2 动作包](https://github.com/JJDBT/SilverBell/tree/3c7aac170ac409709d01581067bbf4c23b55a46d) 和对应的静态图集。点电脑时取 P5b 的 23 帧，避免短暂切回旧画风。其余 21 项不变。构建与解包均校验 994 张图片、1,313 个定时帧和两个键盘动作的时长。两端启动流程沿用本测试分支，不引入登录监听器。构建结果见[本分支原生检查](https://github.com/JJDBT/SilverBell/actions/workflows/macos.yml?query=branch%3Afeature%2Fplugin-lifecycle)。
 
 # SilverBell 2.0.1 验收记录
 

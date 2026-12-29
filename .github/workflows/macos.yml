@@ -10,7 +10,7 @@ concurrency:
   group: silver-universal-26-${{ github.ref }}
   cancel-in-progress: true
 env:
-  ART_REV: fb70edc1747ab05095ccd1016dabe78760731e5d
+  ART_REV: 3c7aac170ac409709d01581067bbf4c23b55a46d
 jobs:
   windows:
     runs-on: windows-2022

@@ -55,9 +55,9 @@ try{
   python tools/runtime-pack.py $Animations $frames
   if($LASTEXITCODE){throw 'Release animation digest mismatch'}
   $assets=@(Get-ChildItem -LiteralPath $frames -File -Recurse)
-  if($assets.Count -ne 1013){throw 'Unexpected runtime pack'}
+  if($assets.Count -ne 995){throw 'Unexpected runtime pack'}
   $marker=Join-Path $plugin 'bin\use-bundled-art'
-  [IO.File]::WriteAllText($marker,'P5b')
+  [IO.File]::WriteAllText($marker,'R2-P5b')
   $assets+=Get-Item -LiteralPath $marker
   $bundle=@($bundle)+$assets
   # The compiler response file avoids the command-line length limit.
@@ -84,7 +84,7 @@ try{
  }
  if($Animations){
   $bin=Join-Path $extract 'plugins\silverbell\bin'
-  python tools/runtime-pack.py --candidate "$bin\animations"
+  python tools/runtime-pack.py "$bin\animations"
   if($LASTEXITCODE){throw 'Extracted animations mismatch'}
   & .\tools\Test-Animation.ps1 -Pack "$bin\animations"
   if($env:GITHUB_ACTIONS -eq 'true'){

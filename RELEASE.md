@@ -7,12 +7,12 @@ Windows 使用系统 .NET Framework 4.8、WinForms 和 Windows PowerShell 5.1。
 从仓库根目录获取固定的 23 动作版本。只需要静态开发包时可以跳过这一段。运行素材单独存放，源码 ZIP 不含动画包。
 
 ```sh
-git clone --depth 1 --single-branch --branch art/core-23-r1 https://github.com/JJDBT/SilverBell.git runtime
+git clone --depth 1 --single-branch --branch art/core-23-r2 https://github.com/JJDBT/SilverBell.git runtime
 git -C runtime rev-parse HEAD
 python3 tools/runtime-pack.py runtime/animations
 ```
 
-Windows 上可将 python3 换成 python。核对提交 `fb70edc1747ab05095ccd1016dabe78760731e5d`。两个平台都只提取清单和引用的 PNG，并按相对路径与逐文件 SHA-256 复核整个包。构建时只替换 work 动作，使用 artwork/typing 下的 136 张 P5b 双手打字帧。用 python3 tools/runtime-pack.py --candidate 解包后的动画目录 可复核最终摘要。不要把工坊和个人素材放入构建输入。
+Windows 上可将 python3 换成 python。核对提交 `3c7aac170ac409709d01581067bbf4c23b55a46d`。两个平台都只提取清单和引用的 PNG，并按相对路径与逐文件 SHA-256 复核整个包。工作动画和点击电脑共用 R2 中的 P5b 双手打字帧。把命令中的 runtime/animations 换为解包后的动画目录可复核最终摘要。不要把工坊和个人素材放入构建输入。
 
 ## Windows
 

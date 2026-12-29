@@ -18,10 +18,13 @@
 | [14](https://i0.hdslb.com/bfs/new_dyn/f1bb5c7869b29af9654b21d2b63a4ed33546876060109383.png) | 思考和睡醒 | 4a678b950f39e8768094c9b3b1f9d93f737d3bbaa091b1ef2e940655d9c46191 |
 | [15](https://i0.hdslb.com/bfs/new_dyn/0846559427805e11889eeb615018fc673546876060109383.png) | 电脑 | 41bdcbc6474c9236e2bb7b1ae37a3a2a767fc285a19c0f87f46c944b95aac9d3 |
 
-旧版合成资源保留用于兼容。下列文件仅记录校验值，不能作为后续原画基准。
+## 2.0.2 双手键盘
 
-- pet.png  53fa13fed06d7359140c880be8444584d02ec8da7bacbd847a9e91d29ad158f6
+运行素材固定在 [R2](https://github.com/JJDBT/SilverBell/tree/3c7aac170ac409709d01581067bbf4c23b55a46d/animations)。P5b 沿用原画 10、14、15 的造型和配色，参考双手操作笔记本的姿势。AI 辅助生成底图与动作，逐帧合成手部，最终保留 136 张 384 × 384 透明帧。原画 15 是参考图。实际播放以 R2 清单为准。
+
+使用同一套 typing 帧处理工作和戳电脑，静态工作格取第 0000 帧。其余 21 项沿用 2.0.1。pet.png 和 extra.png 供静态回退，blink.png 和 half.png 仅供旧版代码对照，不随安装包分发。原画与衍生美术的使用范围见 [NOTICE](NOTICE.md)。
+
+- pet.png  a3f64fa7f5ec24f1a7ef9be71b57297a341e95493ea6b92c9bb6fc0dc6af4410
 - extra.png  e85571839cf16a2a41e06d00d503de15865bc701057d8ddb9386a5bdb1835a13
-- atlas.png  d3e23e54481dff3541f5596dd9be833f21287b43990d24502bf32ef3bf9f4062
 - blink.png  33c5197ce994be5852405cc9ce35faeda4cd3fe356dc8f3a13c2e591289b66aa
 - half.png  e6bb047db006a4c7ccca97a1daa7b58c7b8b104cf606a71cd98715a18965b28f

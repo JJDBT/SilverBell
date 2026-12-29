@@ -29,7 +29,7 @@ ditto -x -k "$out/$name.zip" "$out/check"
 plugin="$out/check/$name/plugins/silverbell-mac"
 app="$plugin/SilverBell.app"
 if [[ -n "${SILVERBELL_PACK:-}" ]]; then
-  python3 ../tools/runtime-pack.py --candidate "$app/Contents/Resources/animations"
+  python3 ../tools/runtime-pack.py "$app/Contents/Resources/animations"
 else
   test ! -e "$app/Contents/Resources/animations"
 fi

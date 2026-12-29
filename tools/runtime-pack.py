@@ -1,78 +1,56 @@
-"""Build from the pinned R1 set, replacing only work with the P5b typing loop."""
+"""Stage only the signed-off v1 runtime frames. No workshop exports or source media."""
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 
-R1 = "0f42fac83e5a6aaa1bc59936a61896524b2f8d1aab71528a8bd130513c8d856d"
-P5B = "185c8a39d1f387cc542f083ce1e213c4b35691204e6611e4e75c8bae57c06d44"
+DIGEST = "58c9cf9d28e969cd5ef850d197551728aa5633e962aee84ebdccd39041300c90"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def read(root, name):
-    path = root / name
-    if root.is_symlink() or path.is_symlink() or path.parent.is_symlink() or not path.is_file():
-        raise ValueError("missing or linked asset " + name)
-    return path.read_bytes()
-
-
-def typing():
-    # Preserve the original 30 fps time boundaries, including the final 4533 ms.
-    return {"loop": True, "fallback": "work", "frames": [
-        {"file": f"typing/{i:04}.png", "ms": round((i + 1) * 1000 / 30) - round(i * 1000 / 30)}
-        for i in range(136)
-    ]}
-
-
-def names(data):
-    return {frame["file"] for c in data["clips"].values() for frame in c["frames"]}
-
-
-def verify(root, candidate=False):
-    data = json.loads(read(root, "manifest.json"))
+def verify(root, output=None):
+    manifest = root / "manifest.json"
+    if root.is_symlink() or manifest.is_symlink():
+        raise ValueError("linked runtime directory or manifest")
+    data = json.loads(manifest.read_bytes())
     groups = json.loads((ROOT / "fixtures/frames.json").read_bytes())["poses"]
-    required = {key for _, _, *actions in groups for key in actions} - {"medal"}
+    required = {key for _, _, *names in groups for key in names} - {"medal"}
     clips = data["clips"]
     if data["version"] != 1 or set(clips) != required:
-        raise ValueError("unexpected action table")
-    if candidate and clips["work"] != typing():
-        raise ValueError("missing two-hand P5b typing sequence")
-    files = names(data)
-    if any(not re.fullmatch(r"[a-z_]+/[0-9]{4}\.png", name) for name in files):
-        raise ValueError("invalid frame path")
+        raise ValueError("unexpected R2 action table")
+    names = {frame["file"] for c in clips.values() for frame in c["frames"]}
+    if len(names) != 994 or sum(len(c["frames"]) for c in clips.values()) != 1313:
+        raise ValueError("unexpected R2 frame count")
+    if any(not re.fullmatch(r"[a-z_]+/[0-9]{4}\.png", name) for name in names):
+        raise ValueError("invalid R2 path")
+    actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    if actual != names | {"manifest.json"}:
+        raise ValueError("unused or missing artwork")
+    for key, start, n, ms in (("work", 0, 136, 4533), ("tap_laptop", 85, 23, 750)):
+        seq = clips[key]["frames"]
+        expected = [f"typing/{i:04}.png" for i in range(start, start + n)]
+        if [f["file"] for f in seq] != expected or sum(f["ms"] for f in seq) != ms:
+            raise ValueError("invalid two-hand sequence: " + key)
+    if output:
+        output.mkdir(parents=True, exist_ok=False)
     digest = hashlib.sha256()
-    for name in sorted(files | {"manifest.json"}):
-        b = read(root, name)
+    for name in sorted(names | {"manifest.json"}):
+        path = root / name
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            raise ValueError("missing or linked asset " + name)
+        b = path.read_bytes()
         digest.update((hashlib.sha256(b).hexdigest() + "  " + name + "\n").encode())
-    if digest.hexdigest() != (P5B if candidate else R1):
-        raise ValueError("runtime asset digest mismatch")
-    label = "P5b" if candidate else "R1"
-    count = sum(len(c["frames"]) for c in clips.values())
-    print(f"PASS {label}: 23 actions, {count} timed frames, {len(files)} PNGs", digest.hexdigest())
-    return data
-
-
-def stage(root, output):
-    data = verify(root)
-    data["clips"]["work"] = typing()
-    output.mkdir(parents=True, exist_ok=False)
-    # Keep the 18 old work/ frames used by tap_laptop, but no unused frames.
-    for name in sorted(names(data)):
-        source = ROOT / "artwork" if name.startswith("typing/") else root
-        dest = output / name
-        dest.parent.mkdir(exist_ok=True)
-        dest.write_bytes(read(source, name))
-    (output / "manifest.json").write_bytes(json.dumps(data, separators=(",", ":")).encode())
-    verify(output, candidate=True)
+        if output:
+            dest = output / name
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_bytes(b)
+    if digest.hexdigest() != DIGEST:
+        raise ValueError("R2 asset digest mismatch")
+    print("PASS R2: 23 actions, 1313 timed frames, 994 PNGs", DIGEST)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2:
-        verify(Path(sys.argv[1]))
-    elif len(sys.argv) == 3 and sys.argv[1] == "--candidate":
-        verify(Path(sys.argv[2]), candidate=True)
-    elif len(sys.argv) == 3:
-        stage(Path(sys.argv[1]), Path(sys.argv[2]))
-    else:
-        raise SystemExit("runtime-pack.py SOURCE [NEW_DESTINATION] | --candidate EXTRACTED")
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("runtime-pack.py SOURCE [NEW_DESTINATION]")
+    verify(*map(Path, sys.argv[1:]))
