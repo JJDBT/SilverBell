@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import SQLite3
 import CoreFoundation
 
@@ -148,7 +149,8 @@ final class EventReader {
 }
 
 // Only read the desktop route and the corresponding session file. Never run a migration.
-func query(_ url: URL, _ sql: String, parameter: String? = nil) -> [String]? {
+private func readRows<T>(_ url: URL, _ sql: String, parameter: String? = nil,
+                         decode: (OpaquePointer) -> T?) -> [T]? {
     var db: OpaquePointer?
     var stmt: OpaquePointer?
     defer { sqlite3_finalize(stmt); sqlite3_close(db) }
@@ -157,15 +159,21 @@ func query(_ url: URL, _ sql: String, parameter: String? = nil) -> [String]? {
     if let parameter {
         guard sqlite3_bind_text(stmt, 1, parameter, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self)) == SQLITE_OK else { return nil }
     }
-    var rows = [String]()
+    var rows = [T]()
     while true {
         switch sqlite3_step(stmt) {
         case SQLITE_ROW:
-            guard let field = sqlite3_column_text(stmt, 0) else { return nil }
-            rows.append(String(cString: field))
+            guard let stmt, let row = decode(stmt) else { return nil }
+            rows.append(row)
         case SQLITE_DONE: return rows
         default: return nil
         }
+    }
+}
+
+func query(_ url: URL, _ sql: String, parameter: String? = nil) -> [String]? {
+    readRows(url, sql, parameter: parameter) { stmt in
+        sqlite3_column_text(stmt, 0).map { String(cString: $0) }
     }
 }
 
@@ -218,14 +226,67 @@ final class LogTail {
     }
 }
 
+// A binding pins an explicitly chosen desktop scope, even if other routes are newer.
+struct AccountBinding {
+    private let db: URL
+    private let defaults: UserDefaults
+    private let key: String
+
+    private static func digest(_ text: String) -> String {
+        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    init(home: URL, defaults: UserDefaults = .standard) {
+        db = home.appendingPathComponent(".codex-global-state.sqlite")
+        self.defaults = defaults
+        key = "boundScope." + Self.digest(home.standardizedFileURL.resolvingSymlinksInPath().path)
+    }
+
+    var hash: String? { defaults.string(forKey: key) }
+
+    func clear() { defaults.removeObject(forKey: key) }
+
+    private func scopedRoutes() -> [(scope: String, value: String)]? {
+        // Read both columns from the same snapshot while Codex may be switching chats.
+        readRows(db, "SELECT scope, value FROM settings WHERE key='desktop-last-route-v1'") { stmt in
+            guard let scope = sqlite3_column_text(stmt, 0),
+                  let value = sqlite3_column_text(stmt, 1) else { return nil }
+            return (String(cString: scope), String(cString: value))
+        }
+    }
+
+    func bind(thread: String, windows: Int) -> Bool {
+        guard windows == 1, let id = UUID(uuidString: thread)?.uuidString.lowercased(),
+              let rows = scopedRoutes() else { return false }
+        let matches = Set(rows.filter { routeID($0.value) == id }.map(\.scope))
+        guard matches.count == 1, let scope = matches.first, !scope.isEmpty else { return false }
+        let values = rows.filter { $0.scope == scope }.map(\.value)
+        guard uniqueRoute(values, windows: windows) == id else { return false }
+        defaults.set(Self.digest(scope), forKey: key)
+        return true
+    }
+
+    func routes(boundTo hash: String?) -> [String]? {
+        guard let hash else {
+            return query(db, "SELECT value FROM settings WHERE key='desktop-last-route-v1'")
+        }
+        return scopedRoutes()?.filter { Self.digest($0.scope) == hash }.map(\.value)
+    }
+}
+
 final class Monitor {
+    private let binding: AccountBinding
     private let home: URL
     private let fm = FileManager.default
     private var urls = [String: URL]()
     private var tail = LogTail()
     private var last = Snapshot()
 
-    init(home: URL) { self.home = home }
+    init(home: URL, defaults: UserDefaults = .standard) {
+        self.home = home
+        binding = AccountBinding(home: home, defaults: defaults)
+    }
+
     private func locate(_ id: String) -> URL? {
         if let known = urls[id], fm.fileExists(atPath: known.path) { return known }
         let root = home.appendingPathComponent("sessions").resolvingSymlinksInPath()
@@ -262,9 +323,9 @@ final class Monitor {
     }
 
     func poll(windows: Int = 1) -> Snapshot {
-        let db = home.appendingPathComponent(".codex-global-state.sqlite")
+        let bound = binding.hash
         guard windows == 1,
-              let routes = query(db, "SELECT value FROM settings WHERE key='desktop-last-route-v1'"),
+              let routes = binding.routes(boundTo: bound),
               let selected = uniqueRoute(routes, windows: windows) else {
             urls.removeAll()
             tail = LogTail()
@@ -278,7 +339,7 @@ final class Monitor {
             return last
         }
         value.id = selected
-        value.connection = "已连接 · 本地对话"
+        value.connection = bound == nil ? "已连接 · 本地对话" : "已连接 · 已绑定账号的本地对话"
         if value.phase.active && Date().timeIntervalSince(value.activity) > 3600 { value.phase = .idle }
         last = value
         return value
