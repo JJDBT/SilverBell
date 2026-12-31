@@ -154,14 +154,22 @@ class FramePlayerTests {
             }
             string side=Path.Combine(root,"SilverBell","animations","v1");
             Expect(FramePlayer.Location(root,root,null)==Path.Combine(root,"animations"),"no pack");
+            var packaged=Path.Combine(root,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell\animations\v1");
+            Directory.CreateDirectory(packaged);
+            File.WriteAllText(Path.Combine(packaged,"manifest.json"),src);
+            Expect(FramePlayer.Location(root,root,null)==packaged,"packaged private art before bundled art");
             Directory.CreateDirectory(side);
             File.WriteAllText(Path.Combine(side,"manifest.json"),src);
-            Expect(FramePlayer.Location(root,root,null)==side,"user artwork if no packaged manifest");
-            var builtin=Path.Combine(root,"animations");
-            Directory.CreateDirectory(builtin);
-            File.WriteAllText(Path.Combine(builtin,"manifest.json"),src);
-            Expect(FramePlayer.Location(root,root,null)==builtin,"release overrides stale user art");
-            Expect(File.ReadAllText(Path.Combine(side,"manifest.json"))==src,"user art untouched");
+            Expect(FramePlayer.Location(root,root,null)==side,"private precedence");
+            var choice=Path.Combine(root,"use-bundled-art");
+            File.WriteAllText(choice,"");
+            Expect(FramePlayer.Location(root,root,null)==side,"incomplete built-in must not hide personal pack");
+            var shipped=Path.Combine(root,"animations");
+            Directory.CreateDirectory(shipped);
+            File.WriteAllText(Path.Combine(shipped,"manifest.json"),src);
+            Expect(FramePlayer.Location(root,root,null)==shipped,"opt in to packaged artwork for this copy");
+            File.Delete(choice);
+            Expect(FramePlayer.Location(root,root,null)==side,"per-copy preference is reversible");
             Expect(FramePlayer.Location(root,root,root)==root&&FramePlayer.Location(root,root,"../test")==null,"test override");
             var window=src.Replace("\"loop\":false","\"loop\":false,\"startMs\":60,\"playMs\":10");
             File.WriteAllText(path,window);

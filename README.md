@@ -12,9 +12,9 @@
 
 她用两只手敲键盘。等回复时，试试碰一下她的龙角。
 
-**[下载 Windows 版](https://github.com/JJDBT/SilverBell/releases/download/v2.0.2/SilverBell-2.0.2-windows-x64.exe) · [下载 macOS 版](https://github.com/JJDBT/SilverBell/releases/download/v2.0.2/SilverBell-2.0.2-macOS-universal.zip)**
+**[下载最新正式版](https://github.com/JJDBT/SilverBell/releases/latest) · [Windows 安装](INSTALL.md) · [Mac 安装](macOS/README.md)**
 
-[v2.0.2](https://github.com/JJDBT/SilverBell/releases/tag/v2.0.2) · [用法](DETAILS.md) · [测试](PROGRESS.md) · [原画 -洛洛i-](NOTICE.md)
+[2.1.0 更新内容](RELEASE_NOTES-2.1.0.md) · [用法](DETAILS.md) · [测试](PROGRESS.md) · [原画 -洛洛i-](NOTICE.md)
 
 </div>
 
@@ -24,16 +24,24 @@
 - **查剩余额度**。点一下底栏，查看上下文用量、5 小时和每周的剩余额度、重置时间与估算输出速度。缺少可靠数据的项目会显示横线。
 - **给明天留句话**。在 Windows 的「陪伴手账」里写下“先跑昨天失败的测试”。从第二天起，第一次回到空闲的 Codex 窗口时，银铃会提醒你一次。
 
+## 打开 Codex 时见到她
+
+- **Windows** 安装后照常打开 Codex。银铃等输入框就绪后从状态条后面探出。关闭最后一个窗口，画面先隐藏，再确认退出。无需开机常驻的银铃监听器。
+- **Mac** 打开 SilverBell.app 就能一起打开 Codex。已启用的插件也会在本地工具连接时尝试唤起银铃。多账号用户可以[选择要跟踪的账号](macOS/README.md#多账号时可选绑定)。
+- 右键银铃，查看版本、启动方式，或选「试播双手打字」。看一轮动画不用发消息或消耗额度。
+
 ## 安装银铃
+
+下方是 2.1.0 的使用说明。下载时请以[正式发布页](https://github.com/JJDBT/SilverBell/releases/latest)显示的版本为准。旧版请看[2.0.2 使用说明](https://github.com/JJDBT/SilverBell/tree/v2.0.2)。
 
 | 平台 | 安装包 | 第一次打开 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载安装向导](https://github.com/JJDBT/SilverBell/releases/download/v2.0.2/SilverBell-2.0.2-windows-x64.exe) | 打开 Codex，再运行向导，确认安装并启用。以后随 Codex 窗口出现。[更新和卸载](INSTALL.md) |
-| Apple Silicon · macOS 13 及以上 | [下载 Mac ZIP](https://github.com/JJDBT/SilverBell/releases/download/v2.0.2/SilverBell-2.0.2-macOS-universal.zip) | 解压，进入 `plugins/silverbell-mac`，将 **SilverBell.app** 拖到「应用程序」。打开 Codex 后手动启动银铃。[Mac 指南](macOS/README.md) |
+| Windows 10 / 11 x64 | [windows-x64.exe](https://github.com/JJDBT/SilverBell/releases/latest) | 运行向导，点「确认安装」。如果 Codex 已经打开，点「一起打开」。[更新和卸载](INSTALL.md) |
+| Apple Silicon · macOS 13 及以上 | [macOS-universal.zip](https://github.com/JJDBT/SilverBell/releases/latest) | 解压，进入 `plugins/silverbell-mac`，将 **SilverBell.app** 拖到「应用程序」。打开银铃即可同时启动 Codex。[Mac 指南](macOS/README.md) |
 
 两端都需要 Codex 桌面版。安装包已包含 **23 个动作**，无需另装美术包。上方 GIF 节选自 2.0.2 的动作帧，碰角和点脸是两次独立互动。
 
-Windows 安装器未签名。Mac 应用使用本地临时签名，未经 Apple 公证，系统可能阻止打开。请核对 [SHA-256 清单](https://github.com/JJDBT/SilverBell/releases/download/v2.0.2/SHA256SUMS.txt)，保留系统防护。Mac 为通用二进制，使用目标为 Apple Silicon。未验证 Intel Mac 的 Codex 联动。
+Windows 安装器未签名。Mac 应用使用本地临时签名，未经 Apple 公证，系统可能阻止打开。请核对 [SHA-256 清单](https://github.com/JJDBT/SilverBell/releases/latest)，保留系统防护。Mac 为通用二进制，使用目标为 Apple Silicon。未验证 Intel Mac 的 Codex 联动。
 
 ## 试试这几个动作
 
@@ -56,7 +64,7 @@ Windows 安装器未签名。Mac 应用使用本地临时签名，未经 Apple �
 | 点击、拖放、召回、问候、铃音 | 支持 | 支持 |
 | 陪伴手账 | 好感度、来信、七日记录、明日便签 | 最近七个记录日、次数、便签 |
 | 台词 | 内置，另有可选模型定制 | 内置 |
-| 启动 | 向导经确认启用当前用户登录监听器 | 手动启动，无登录项 |
+| 启动 | Windows 应用启动事件、插件连接、联合启动 | 插件连接、联合启动，无登录项 |
 
 ## 数据与边界
 
@@ -67,6 +75,6 @@ Windows 安装器未签名。Mac 应用使用本地临时签名，未经 Apple �
 ## 开发与致谢
 
 - [从源码构建、验证和回退](RELEASE.md) · [动画格式](ANIMATION.md) · [Mac 实机测试清单](macOS/TESTING.md)
-- [更新说明](RELEASE_NOTES-2.0.2.md) · [旧版本](https://github.com/JJDBT/SilverBell/releases)
-- 感谢 [@18103735510](https://github.com/18103735510) 在 [Issue #1](https://github.com/JJDBT/SilverBell/issues/1) 贡献 Swift / AppKit 移植。
+- [启动与退出](LIFECYCLE.md) · [旧版本](https://github.com/JJDBT/SilverBell/releases)
+- 感谢 [@18103735510](https://github.com/18103735510) 在 [Issue #1](https://github.com/JJDBT/SilverBell/issues/1) 贡献 Swift / AppKit 移植，并在 [PR #3](https://github.com/JJDBT/SilverBell/pull/3) 增加 Mac 可选账号绑定。
 - 原画为 B 站作者 [「-洛洛i-」的《gpt娘》图集](https://www.bilibili.com/opus/1267049901094600705)。角色图和衍生动画限本项目非商业分发，保留原作者署名。代码使用 [MIT 许可](LICENSE)，美术单独见 [素材说明](NOTICE.md)。

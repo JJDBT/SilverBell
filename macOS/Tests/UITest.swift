@@ -11,6 +11,15 @@ private extension FramePlayer {
 @main
 struct UITest {
     static func main() throws {
+        var lifetime = HostLifetime()
+        precondition(lifetime.step(window: false) == .wait)
+        precondition(lifetime.step(window: false, expired: true) == .quit)
+        precondition(lifetime.step(window: true) == .show)
+        precondition(lifetime.step(window: false) == .stay)
+        precondition(lifetime.step(window: true) == .stay)
+        for _ in 0..<5 { precondition(lifetime.step(window: false) == .stay) }
+        precondition(lifetime.step(window: false) == .quit)
+        print("OK · cold launch, transient absence, last window closed and startup timeout")
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let out = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
@@ -182,8 +191,34 @@ struct UITest {
         precondition(pet.folded && window.frame.width == 36 && !companion.bubble.isVisible)
         companion.toggleFold()
         precondition(!pet.folded && window.frame.height == 198)
+        let menu = companion.makeMenu()
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
+        precondition(menu.items.first!.title.contains(version + " · 联合启动"))
+        let index = menu.items.firstIndex(where: { $0.tag == 8 })!
+        if ProcessInfo.processInfo.environment["SILVERBELL_PACK"] != nil {
+            let label = pet.label
+            let phase = pet.phase
+            menu.performActionForItem(at: index)
+            precondition(pet.testAction == "work" && pet.previewingTyping)
+            pet.preparePreview()
+            pet.testPreviewTick(0)
+            pet.testPreviewTick(4532)
+            precondition(pet.previewingTyping)
+            pet.testPreviewTick(4533)
+            precondition(!pet.previewingTyping && pet.label == label && pet.phase == phase)
+            menu.performActionForItem(at: index)
+            companion.toggleFold()
+            precondition(!pet.previewingTyping && pet.folded)
+            companion.toggleFold()
+            menu.performActionForItem(at: index)
+            precondition(pet.previewingTyping)
+            print("OK · menu version, entry, one typing loop, no task change, fold and replay")
+        } else {
+            precondition(!menu.items[index].isEnabled)
+        }
         let started = Date()
         companion.update(Snapshot(id: "A", phase: .thinking, changed: started))
+        precondition(!pet.previewingTyping)
         let generation = pet.trigger
         companion.update(Snapshot(id: "A", phase: .thinking, changed: started))
         precondition(pet.trigger == generation)

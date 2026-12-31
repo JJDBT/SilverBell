@@ -11,9 +11,6 @@ function Invoke-TestStep([string]$tool,[string[]]$parameters=@()){
 }
 try {
  $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
- Copy-Item (Join-Path $PSScriptRoot 'setup\WindowState*.cs') $work
- Invoke-TestStep $compiler @('/nologo','WindowStateTest.cs','WindowState.cs')
- Invoke-TestStep '.\WindowStateTest.exe'
  Invoke-TestStep $compiler @('/nologo','/r:System.Web.Extensions.dll','CapsuleTest.cs','Capsule.cs')
  Invoke-TestStep '.\CapsuleTest.exe'
  Invoke-TestStep $compiler @('/nologo','BellLayoutTest.cs','BellLayout.cs')
@@ -49,6 +46,13 @@ try {
  if(Test-Path "$to-bad"){throw 'Partial import exposed'}
  Write-Host 'PASS pinned private import, whitelist, hard links rejected, no overwrite'
  Invoke-TestStep '.\build.cmd'
+ $lab=Join-Path $work 'SilverBellHostTest'
+ New-Item -ItemType Directory $lab | Out-Null
+ $testBuild=([IO.File]::ReadAllText((Join-Path $work 'build.cmd'))).Replace('/target:winexe','/target:winexe /define:SILVER_HOST_TEST').Replace('/out:DragonDock.exe','/out:SilverBellHostTest\DragonDock.exe')
+ if(!$testBuild.Contains('SILVER_HOST_TEST') -or !$testBuild.Contains('SilverBellHostTest\DragonDock.exe')){throw 'Test-only compile flag missing'}
+ [IO.File]::WriteAllText((Join-Path $work 'host-test.cmd'), $testBuild)
+ Invoke-TestStep '.\host-test.cmd'
+ Invoke-TestStep 'python' @((Join-Path $PSScriptRoot 'tools/check-lifetime.py'),(Join-Path $lab 'DragonDock.exe'))
  $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Join-Path $work 'DragonDock.exe')))
  $resources=$assembly.GetManifestResourceNames()
  if($resources.Count -ne 2 -or 'pet.png' -notin $resources -or 'extra.png' -notin $resources){

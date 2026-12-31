@@ -1,7 +1,7 @@
 name: Publish verified SilverBell packages
 on:
   push:
-    tags: [v2.0.2]
+    tags: [v2.1.0]
 permissions: {}
 concurrency:
   group: publish-${{ github.ref }}
@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/macos.yml/runs?head_sha=$GITHUB_SHA&branch=release%2Fv2.0.2&event=push&status=success" --jq '.workflow_runs[0].id // empty')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/macos.yml/runs?head_sha=$GITHUB_SHA&branch=release%2Fv2.1.0&event=push&status=success" --jq '.workflow_runs[0].id // empty')
           test -n "$run"
           echo "Reusing the tested packages from run $run at $GITHUB_SHA"
           gh run download "$run" -n SilverBell-Windows -D packages
@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           cd packages
-          win="SilverBell-2.0.2-windows-x64.exe"
-          mac="SilverBell-2.0.2-macOS-universal.zip"
+          win="SilverBell-2.1.0-windows-x64.exe"
+          mac="SilverBell-2.1.0-macOS-universal.zip"
           # The verified R2 PNG set alone is 282,775,874 bytes before the Windows executable.
           test "$(stat -c %s "$win")" -gt 282775874
           test "$(stat -c %s "$mac")" -gt 250000000
@@ -48,7 +48,7 @@ jobs:
           test "$(awk '{print tolower($1)}' SHA256SUMS-macOS.txt)" = "$(sha256sum "$mac" | cut -d' ' -f1)"
           cat SHA256SUMS.txt
           tag="$GITHUB_REF_NAME"
-          gh release create "$tag" --verify-tag --draft --title '银铃 SilverBell 2.0.2 · Windows 与 macOS' --notes-file ../RELEASE_NOTES-2.0.2.md "$win" "$mac" SHA256SUMS.txt
+          gh release create "$tag" --verify-tag --draft --title '银铃 SilverBell 2.1.0 · Windows 与 macOS' --notes-file ../RELEASE_NOTES-2.1.0.md "$win" "$mac" SHA256SUMS.txt
           id=$(gh release view "$tag" --json databaseId --jq .databaseId)
           gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" > assets.json
           test "$(jq length assets.json)" = 3

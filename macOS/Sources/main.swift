@@ -27,6 +27,13 @@ if CommandLine.arguments.contains("--status") {
     exit(snapshot.id.isEmpty ? 1 : 0)
 }
 
+if CommandLine.arguments.contains("--mcp") { LocalBridge.serve() }
+let automatic = CommandLine.arguments.contains("--session")
+if automatic && LocalBridge.paused() { exit(0) }
+if !automatic { UserDefaults.standard.removeObject(forKey: "pausedHost") }
+// Concurrent local sessions can connect before Launch Services has registered the first panel.
+let lockFD = LocalBridge.claimUI()
+guard lockFD >= 0 else { exit(0) }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let companion = Companion(home: home)

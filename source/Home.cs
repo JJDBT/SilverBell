@@ -182,6 +182,7 @@ partial class Dragon{
   flipPeek=leftSide!=inside;
   var target=global::Dock.Snap(new Point(x,y),PetSize,screen,0);
   if(!attached||old!=leftSide||inside!=wasInside){
+   anchor=target;
    Arrive(now);
    if(attached)swapAt=now;
   }

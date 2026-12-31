@@ -5,6 +5,47 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 partial class Dragon {
 
+ // Move only the live character behind the strip. The layered window, the
+ // hit target and the saved desktop location never move during this reveal.
+ bool revealPending,finishingPeek;
+ long revealAt=-10000;
+ static double Rise(long age){
+  if(age<460)return 164-166*Ease((age-60)/400d);
+  return -2*(1-Ease((age-460)/180d));
+ }
+ int RevealAlpha(long now){
+  return (int)(255*Ease((now-swapAt)/250d)*Ease((now-revealAt)/180d));
+ }
+ void DrawArrival(Graphics g,long ms,int state){
+  bool edge=state==11&&attached&&flipPeek&&!bounds.IsEmpty;
+  if(finishingPeek&&!edge&&!drag&&state!=14&&state!=13&&state!=15&&entry>=0){
+   // Transition back through the strip rather than cutting to a different face.
+   revealAt=ms;revealPending=true;
+  }
+  finishingPeek=edge;
+  long age=ms-revealAt;
+  if(!edge&&(age<0||age>=700)){DrawCharacter(g,ms,state);return;}
+  var saved=g.Save();
+  g.SetClip(new Rectangle(0,0,PetSize.Width,Px(168)));
+  if(edge){
+   // The right-hand grip of the original entry art sits at x=310/384.
+   // Keep the asymmetric ornaments unchanged. Slide out along the same edge.
+   int duration=frames.Duration("entry",1125);
+   double away=1-Ease((ms-entry)/420d)+Ease((ms-entry-duration+170)/170d);
+   g.TranslateTransform((float)(scale*(40+118*away)),0);
+  }else g.TranslateTransform(0,(float)(scale*Rise(age)));
+  DrawCharacter(g,ms,state);
+  g.Restore(saved);
+  if(!edge&&age>=210&&age<690){
+   var stars=g.Save();g.ScaleTransform(scale,scale);
+   for(int i=0;i<3;i++){
+    double phase=Math.PI*Math.Min(1,Math.Max(0,(age-210-i*62)/340d));
+    float r=(float)Math.Sin(phase);
+    if(r>.02f)Twinkle(g,i==1?157:17+i*6, (i==1?68:92+i*18)-(float)phase*5, (i==2?3:4.3f)*r,(int)(200*r));
+   }
+   g.Restore(stars);
+  }
+ }
  Bitmap surface;
  string surfaceKey="";
  long nextPoll,snapStart=-10000;
@@ -65,16 +106,19 @@ partial class Dragon {
     }
    }
    g.Restore(background);
-   DrawCharacter(g,ms,state);
+   DrawArrival(g,ms,state);
   }return b;
  }
  void Display(){
   long now=clock.ElapsedMilliseconds,age=now-began;
+  if(revealPending)revealAt=now;
   using(var b=Effects(now,age)){
-   if(!waitingForPose)Blit(Handle,b,anchor,(int)(255*Ease((now-swapAt)/250d)));
+   if(!waitingForPose){
+    revealPending=false;Blit(Handle,b,anchor,RevealAlpha(now));
+   }
    else if(Location!=anchor)Location=anchor;
   }
-  SpeechTick();
+  if(!revealPending&&now-revealAt>=500)SpeechTick();
  }
  bool querying;
  async void PollSelected(){
@@ -104,7 +148,11 @@ partial class Dragon {
   if(collapsed){bell.Indicate(unread,aborted);TrackButton(now);return;}
   bool visibleNow=Home(now);
   if(!visibleNow||(!menu.Visible&&!details.DropDown.Visible&&only&&away)){frames.Cancel();if(Visible)InterruptEvents();balloon.Hide();Hide();pulse.Interval=250;return;}
-  if(!Visible){if(attached&&follow)Arrive(now);Show();}
+  if(!Visible){
+   if(attached&&follow)Arrive(now);
+   if(revealPending)using(var blank=new Bitmap(PetSize.Width,PetSize.Height))Blit(Handle,blank,anchor,0);
+   Show();
+  }
   KeepAbove(now);FlushNotice();MoveDock(now);
   var age=now-began;
   int interval=frames.Count>0||Face==1||Face==8||Face==9?15:snapping||drag||age<1450||(age>=life-300&&age<=life+100)?16:22;

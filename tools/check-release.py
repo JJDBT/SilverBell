@@ -36,7 +36,20 @@ for root, name in [(repo, "silverbell"), (mac, "silverbell-mac")]:
     metadata = load(plugin / ".codex-plugin/plugin.json")
     check(metadata["name"] == name, name + " identity")
     check(metadata["version"] == version, name + " version")
+    check(metadata.get("mcpServers") == "./.mcp.json", name + " MCP manifest")
+    target = "./bin/DragonDock.exe" if root == repo else "./SilverBell.app/Contents/MacOS/SilverBell"
+    check(load(plugin / ".mcp.json")["mcpServers"] == {"silverbell": {
+        "command": target, "args": ["--mcp"], "cwd": "."}}, name + " stdio entry")
     check((plugin / "skills" / name / "SKILL.md").is_file(), name + " skill")
+publish = (repo / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+native = (repo / ".github/workflows/macos.yml").read_text(encoding="utf-8")
+for item in (f"tags: [v{version}]", f"release%2Fv{version}", f"SilverBell-{version}-windows-x64.exe",
+             f"SilverBell-{version}-macOS-universal.zip", f"RELEASE_NOTES-{version}.md"):
+    check(item in publish, "release automation mismatch: " + item)
+check((repo / f"RELEASE_NOTES-{version}.md").is_file(), "missing release notes")
+check("SilverBell-macOS-macos-26 " in publish and "SilverBell-macOS-" in native and
+      "macos-26-intel" in native, "Mac artifact mapping")
+check((repo / "macOS/Sources/main.swift").read_text(encoding="utf-8-sig").count("--bind-thread") >= 1, "Mac binding entry")
 art = (repo / "ARTWORK.md").read_text(encoding="utf-8-sig")
 for name in ("pet.png", "extra.png"):
     check(name + "  " + sha(repo / "source" / name) in art, name)
@@ -46,7 +59,7 @@ for row in originals:
     check(sha(repo / "source/Album" / row["File"]) == row["SHA256"].lower(), row["File"])
 check(len(originals) > 0, "empty original inventory")
 windows = (repo / "source/FramePlayer.cs").read_text(encoding="utf-8-sig")
-swift = (mac / "Sources/FramePlayer.swift").read_text()
+swift = (mac / "Sources/FramePlayer.swift").read_text(encoding="utf-8-sig")
 names = re.findall(r'"([a-z_]+)"', windows.split("actions = {")[1].split("};")[0])
 mac_names = swift.split('actions = Set("')[1].split('"')[0].split()
 check(set(names) == set(mac_names), "animation names")

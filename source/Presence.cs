@@ -12,6 +12,7 @@ partial class Dragon{
  long raiseAt;
  string Strip{
   get{
+   if(typingPreview)return "试播中";
    if(unread)return aborted?"已中止":"已完成";
    if(selected==""&&!Busy)return "会话未知";
    string value=Rate;

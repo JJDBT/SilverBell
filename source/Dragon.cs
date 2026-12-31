@@ -16,6 +16,7 @@ partial class Dragon {
  Timer pulse=new Timer();
  ContextMenuStrip menu=new ContextMenuStrip();
  bool moved,only;
+ static string launchMode="手动启动";
 
  DateTime celebrate;
  Point anchor,down,initial;
@@ -114,19 +115,55 @@ partial class Dragon {
  pulse.Tick+=(s,e)=>Step();
  }
  [STAThread] static void Main(string[] args){
+ LocalBridge.SetHome();
+ if(args.Length==1&&args[0]=="--mcp"){LocalBridge.Run();return;}
  SetProcessDPIAware();Application.EnableVisualStyles();
- string op=args.Length==0?"--show":args[0];if(!HandleEntry(op))return;
- bool first;using(var mutex=new System.Threading.Mutex(true,"Local\\DragonDock-v1",out first)){
+ string op=args.Length==0?"--together":args[0];
+ bool activation=op=="--codex-open";
+ if(activation){if(!WaitForActivation())return;op="--session";}
+ launchMode=activation?"跟随 Codex":op=="--session"?"插件唤起":op=="--together"?"联合启动":"手动启动";
+ bool autoEntry=op=="--session"||op=="--together";
+ if(op=="--together"){if(!LocalBridge.OpenTogether())return;op="--show";}
+ if(!activation&&!HandleEntry(op))return;
+#if SILVER_HOST_TEST
+ string instance=Label+"instance";
+#else
+ string instance=@"Local\DragonDock-v1";
+#endif
+ bool first;using(var mutex=new System.Threading.Mutex(true,instance,out first)){
  if(!first&&op!="--preview")return;
  using(var app=new Dragon()){
+ if(autoEntry)app.PrepareEntrance();
  if(args.Length==1&&args[0]=="--preview"){
  app.frames.Prepare("work");app.sample=1;app.active=true;app.start=DateTime.UtcNow;app.note="正在检查任务进度和额度提示，稍后会把结果告诉你。";app.speed=32.5;app.used=28000;app.cap=100000;app.limits.shortTerm.pct=82;app.limits.weekly.pct=64;app.last=DateTime.Today.AddHours(12);
  using(var b=app.Effects(0,9999))b.Save("preview.png",System.Drawing.Imaging.ImageFormat.Png);return;}
+#if SILVER_HOST_TEST
+ if(!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"render"))){
+  app.StartControl(false);
+  string marker=Path.Combine(Environment.GetEnvironmentVariable("CODEX_HOME"),"shown");
+  string pid=Process.GetCurrentProcess().Id.ToString();
+  app.pulse.Dispose();app.pulse=new Timer();
+  app.pulse.Interval=50;
+  bool displayed=false;
+  app.pulse.Tick+=(s,e)=>{
+   bool show=app.ControlTick(app.clock.ElapsedMilliseconds);
+   if(show&&!displayed){
+    File.WriteAllText(marker+"-"+pid,pid);
+    File.WriteAllText(marker,pid);
+   }
+   if(displayed&&!show)File.WriteAllText(marker+".hidden",pid);
+   displayed=show;
+  };
+  app.pulse.Start();
+  try{Application.Run();}finally{LocalBridge.Detached();}
+  return;
+ }
+#endif
  app.StartControl(op=="--settings");app.pulse.Interval=40;
  if(op=="--bell")app.Collapse();
  app.Step();app.pulse.Start();
 
- Application.Run();}
+ try{Application.Run();}finally{LocalBridge.Detached();}}
  }}
 }
 

@@ -25,14 +25,14 @@ sealed partial class Setup:Form {
 #endif
  static string exe{get{return Path.Combine(cache,"bin","DragonDock.exe");}}
  static Stream Resource(string name){return asm.GetManifestResourceStream("pkg/"+name);}
- static void Init(){
+ static void Init(bool requireCli=true){
 #if !SETUP_TEST
   home=Environment.GetEnvironmentVariable("CODEX_HOME");
   if(string.IsNullOrEmpty(home))home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".codex");
   cache=Path.Combine(home,@"plugins\cache\silverbell-local\silverbell",ReleaseInfo.Version);
   var bin=Path.Combine(local,@"OpenAI\Codex\bin");
   if(Directory.Exists(bin))cli=Directory.GetFiles(bin,"codex.exe",SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-  if(cli==null&&!Directory.Exists(cache))throw new Exception("未找到 Codex 桌面端附带的命令行工具，请先安装或更新 Codex。");
+  if(requireCli&&cli==null&&!Directory.Exists(cache))throw new Exception("未找到 Codex 桌面端附带的命令行工具，请先安装或更新 Codex。");
 #endif
  }
 #if !SETUP_TEST
@@ -125,6 +125,14 @@ sealed partial class Setup:Form {
    CheckFiles(folder,true);AddPlugin();return;
   }
   var parent=Path.Combine(local,"SilverBell");
+  // Codex returns the resolved absolute path for marketplaces created inside
+  // its MSIX container, even when installed from the regular LocalAppData path.
+  var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell");
+  if(String.Equals(Path.GetDirectoryName(existing),redirected,StringComparison.OrdinalIgnoreCase)){
+   for(var d=new DirectoryInfo(redirected); d!=null&&!String.Equals(local,d.FullName,StringComparison.OrdinalIgnoreCase); d=d.Parent)
+    if((d.Attributes&FileAttributes.ReparsePoint)!=0)throw new Exception("插件源目录包含链接，已停止更新。");
+   parent=redirected;
+  }
   if(!String.Equals(Path.GetDirectoryName(existing),parent,StringComparison.OrdinalIgnoreCase)||
      !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(existing),@"^marketplace-\d+\.\d+\.\d+(-[0-9a-f]{32})?$"))
    throw new Exception("请先更新自定义银铃插件源。向导只会更新自己创建的目录。");

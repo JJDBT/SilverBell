@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "silverbell": {
+      "command": "./bin/DragonDock.exe",
+      "args": [
+        "--mcp"
+      ],
+      "cwd": "."
+    }
+  }
+}

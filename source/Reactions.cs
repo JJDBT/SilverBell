@@ -21,6 +21,7 @@ partial class Dragon {
  Point contact,previousContact;
  Hit previousHit;
  void Press(MouseEventArgs e){
+  finishingPeek=revealPending=false;revealAt=swapAt=-10000;
   pressed=clock.ElapsedMilliseconds;
   pressedFace=State(pressed);
   contact=e.Location;
@@ -99,5 +100,11 @@ partial class Dragon {
   Cursor=Cursors.Default;reactAt=-10000;landed=awake=clock.ElapsedMilliseconds;
   Drop();
  }
- void Arrive(long now){entry=now-landed<settle.Duration?landed+settle.Duration:now;snapping=false;}
+ void Arrive(long now){
+  // Only use the right-grip pose when a real boundary meets the right edge.
+  // The opposite side keeps the complete character instead of mirroring her.
+  bool aligned=bounds.IsEmpty||(flipPeek&&Math.Abs(anchor.X+PetSize.Width-(leftSide?bounds.Left:bounds.Right))<=Px(2));
+  entry=aligned?(now-landed<settle.Duration?landed+settle.Duration:now):-10000;
+  snapping=false;
+ }
 }

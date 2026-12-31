@@ -148,7 +148,10 @@ if (-not (Test-Path -LiteralPath $skillPath -PathType Leaf)) {
 
 if ($ExpectedVersion) {
     if ($pluginJson.version -ne $ExpectedVersion) { Add-Failure 'Plugin version mismatch' }
-    foreach($name in 'DragonDock.exe','SilverBellWindow.exe'){
+    if (Test-Path -LiteralPath (Join-Path $basePath 'plugins\silverbell\bin\SilverBellWindow.exe')) { Add-Failure 'Login watcher forbidden' }
+    $bridge = (Read-JsonFile -Path (Join-Path $basePath 'plugins\silverbell\.mcp.json') -Label 'MCP').mcpServers.silverbell
+    if ($bridge.command -cne './bin/DragonDock.exe' -or $bridge.cwd -ne '.' -or $bridge.args.Count -ne 1 -or $bridge.args[0] -ne '--mcp') { Add-Failure 'Unexpected local server entry' }
+    foreach($name in 'DragonDock.exe'){
         $path = Join-Path $basePath "plugins\silverbell\bin\$name"
         if (!(Test-Path -LiteralPath $path) -or [Reflection.AssemblyName]::GetAssemblyName($path).Version.ToString(3) -ne $ExpectedVersion) {
             Add-Failure "Missing or stale binary $name"

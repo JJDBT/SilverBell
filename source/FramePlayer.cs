@@ -57,6 +57,14 @@ internal sealed class FramePlayer : IDisposable {
         Clip c;
         lock(gate)return clips.TryGetValue(name,out c)&&!c.failed?c.duration:otherwise;
     }
+    // A preview uses the player's clock. Decoding time is not part of the loop.
+    internal bool PreviewEnded(string name,long id,long now){
+        lock(gate){
+            Clip c;
+            if(!clips.TryGetValue(name,out c)||c.failed)return true;
+            return current==name&&trigger==id&&started&&now-began>=c.duration;
+        }
+    }
     static int EventLimit(string name){
         if(name=="done")return 2000;
         if(name=="entry"||name=="tap_rapid"||name=="tap_wake")return 1200;
@@ -75,11 +83,16 @@ internal sealed class FramePlayer : IDisposable {
             if(!Regex.IsMatch(development,@"^[a-zA-Z]:[\\/]"))return null;
             return development;
         }
-        // A complete release cannot silently pick up a stale user pack.
-        var bundled=Path.Combine(beside,"animations");
-        if(File.Exists(Path.Combine(bundled,"manifest.json")))return bundled;
+        // Per-copy preference: a portable build may select its packaged set
+        // without moving the user's originals or changing other installations.
+        var builtin=Path.Combine(beside,"animations");
+        if(File.Exists(Path.Combine(beside,"use-bundled-art"))&&File.Exists(Path.Combine(builtin,"manifest.json")))return builtin;
         var path=Path.Combine(local,"SilverBell","animations","v1");
-        return File.Exists(Path.Combine(path,"manifest.json"))?path:bundled;
+        if(File.Exists(Path.Combine(path,"manifest.json")))return path;
+        // A desktop packaged install can redirect the user's external artwork.
+        // Both launch paths must prefer that user's approved pack to bundled art.
+        var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\SilverBell\animations\v1");
+        return File.Exists(Path.Combine(redirected,"manifest.json"))?redirected:builtin;
     }
     const int MaxMemory = 192 * 1024 * 1024;
     internal int Count { get { lock(gate){int n=0;foreach(var c in clips.Values)if(!c.failed)n++;return n;} } }

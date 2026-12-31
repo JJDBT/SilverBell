@@ -12,13 +12,28 @@ partial class Dragon {
   return workShown?1:10;
  }
  long doneAt=-10000;
+ bool typingPreview;
+ long previewSerial;
+ void PreviewTyping(){
+  if(collapsed||frames.Duration("work",0)<=0)return;
+  // Only change the displayed action. Session metrics and rewards stay untouched.
+  typingPreview=true;previewSerial--;
+  frames.Prefetch("work");
+  pulse.Interval=15;
+ }
+
  void InterruptEvents(){
+  typingPreview=false;
   reactAt=landed=entry=greetingAt=doneAt=-10000;
   celebrate=bonusEnd=DateTime.MinValue;
  }
  int State(long now){
   if(sample>=0)return sample;
   if(drag&&moved)return 13;
+  if(typingPreview){
+   if(!frames.PreviewEnded("work",previewSerial,now))return 1;
+   typingPreview=false;
+  }
   if(reaction!=null&&frames.InEvent(ReactionName(reaction.At(0)),reactionSerial,now,reactAt,reaction.Duration))return 14;
   if(frames.InEvent("land",landed,now,landed,settle.Duration))return 15;
   if(follow&&attached&&frames.InEvent("entry",entry,now,entry,1580))return 11;

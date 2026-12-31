@@ -251,6 +251,20 @@ partial class Dragon {
    using(var a=new Dragon(root)){
     a.frames.ValidateAll();
     a.scale=1;
+    var preview=a.menu.Items["typingPreview"];
+    preview.PerformClick();
+    AssertFrame(a.typingPreview&&!a.active&&a.State(0)==1&&a.Strip=="试播中","typing menu starts without a turn");
+    ExpectColor(a,a.State(0),0,Color.Red);
+    ExpectColor(a,a.State(119),119,Color.Blue);
+    AssertFrame(a.State(120)!=1&&!a.typingPreview&&!a.active&&a.turnSerial==0,"one loop without metrics changes");
+    preview.PerformClick();
+    ExpectColor(a,a.State(200),200,Color.Red);
+    ExpectColor(a,a.State(280),280,Color.Blue);
+    preview.PerformClick();
+    ExpectColor(a,a.State(290),290,Color.Red);
+    a.InterruptEvents();
+    AssertFrame(!a.typingPreview,"cancel typing on interrupt");
+    Console.WriteLine("PASS menu typing once, replay, interrupt, no synthetic task");
     ExpectColor(a,1,0,Color.Red);ExpectColor(a,1,80,Color.Blue);ExpectColor(a,1,120,Color.Red);
     a.Act(11);long t=a.reactAt;ExpectColor(a,14,t,Color.Red);ExpectColor(a,14,t+81,Color.Blue);
     a.Act(11);a.reactAt=t+82;ExpectColor(a,14,t+82,Color.Red);
@@ -262,11 +276,15 @@ partial class Dragon {
     Console.WriteLine("PASS 100/150% synthetic full canvas, strip, two backgrounds and UI bitmap disposal");
     a.reactAt=-10000;
     Action<string> send=type=>a.Parse("{\"timestamp\":\""+DateTime.UtcNow.ToString("o")+"\",\"type\":\"event_msg\",\"payload\":{\"type\":\""+type+"\"}}");
+    preview.PerformClick();
     send("task_started");
+    AssertFrame(!a.typingPreview&&a.active,"real task wins over preview");
     ExpectColor(a,a.State(1000),1000,Color.Red);
     ExpectColor(a,a.State(1080),1080,Color.Blue);
     // Both rows can arrive in one poll. No intermediate draw changes the action name.
-    send("task_complete");send("task_started");
+    preview.PerformClick();send("task_complete");
+    AssertFrame(!a.typingPreview&&!a.active,"completion wins over preview");
+    send("task_started");
     ExpectColor(a,a.State(1100),1100,Color.Red);
     Console.WriteLine("PASS new turn restarts thinking even without an intermediate paint");
    }

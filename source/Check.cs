@@ -44,6 +44,17 @@ partial class Dragon{
  }
  public static void MainCheck(){
   SetProcessDPIAware();Application.EnableVisualStyles();
+  Require(Rise(0)==164&&Rise(220)>0&&Rise(460)==-2&&Rise(640)==0,"entry reveal timing");
+  using(var r=new Dragon()){
+   r.bounds=new Rectangle(0,0,800,800);r.anchor=new Point(800-r.PetSize.Width,0);
+   r.flipPeek=true;r.Arrive(800);Require(r.entry==800,"matched right edge");
+   r.flipPeek=false;r.Arrive(800);Require(r.entry<0,"mismatched grip");
+   r.revealAt=r.clock.ElapsedMilliseconds;r.revealPending=true;
+   var fixedAt=r.anchor;r.Press(new MouseEventArgs(MouseButtons.Left,1,20,30,0));
+   Require(!r.revealPending&&r.RevealAlpha(r.clock.ElapsedMilliseconds)==255&&r.anchor==fixedAt,"instant entrance interruption");
+   r.Capture=false;
+  }
+  Console.WriteLine("PASS clipped entrance, matched edge only, interruption with no anchor shift");
   using(var session=new Dragon())session.SessionChecks();
   var a=new Dragon();
   a.SetZoom(100);a.timedGreeting=true;a.settings=Path.GetFullPath("test-only/position.txt");a.book=new BondBook();a.habits="";a.petting=a.teas=a.cakes=0;a.nickname="";a.custom="";a.mood=1;a.volume=0;a.follow=true;
@@ -55,6 +66,8 @@ partial class Dragon{
   }
   Console.WriteLine("PASS preferences menu open, unhide and reopen");
   a.menu.Show(new Point(20,30));Application.DoEvents();Snap(a.menu,"menu");a.menu.Close();
+  Require(a.menu.Items["buildInfo"].Text.Contains(ReleaseInfo.Version+" · 手动启动"),"actual menu version and entry");
+  Require(!a.menu.Items["typingPreview"].Enabled,"no typing preview for empty pack");
   foreach(ToolStripItem item in a.menu.Items)Require(!item.Text.Contains("蛋糕")&&!item.Text.Contains("喝茶"),"menu");
   a.menu.Show(new Point(20,30));Application.DoEvents();a.menu.Items["toBell"].PerformClick();a.menu.Close();Application.DoEvents();Require(a.collapsed&&!a.Visible,"collapsed");
   using(var window=new Form{FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,Opacity=0,Size=new Size(700,500),StartPosition=FormStartPosition.CenterScreen}){

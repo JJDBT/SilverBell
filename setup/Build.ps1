@@ -22,7 +22,7 @@ Push-Location $repo
 try{
  # Never sweep unreviewed files into an installer from a developer checkout.
  foreach($name in '.agents/plugins/marketplace.json','plugins/silverbell/.codex-plugin/plugin.json',
-                  'plugins/silverbell/assets/silverbell.png','plugins/silverbell/skills/silverbell/SKILL.md'){
+                  'plugins/silverbell/.mcp.json','plugins/silverbell/assets/silverbell.png','plugins/silverbell/skills/silverbell/SKILL.md'){
   $dest=Join-Path $stage $name
   New-Item -Type Directory -Path (Split-Path $dest) -Force|Out-Null
   Copy-Item -LiteralPath (Join-Path $repo $name) -Destination $dest
@@ -37,10 +37,9 @@ try{
  & "$work\src\build.cmd"
  if($LASTEXITCODE){throw 'Pet build failed'}
  Copy-Item "$work\src\DragonDock.exe" "$plugin\bin"
- Compile @('/target:winexe','/define:WATCHER',"/out:$plugin\bin\SilverBellWindow.exe",'source\Release.cs','source\HostInfo.cs','setup\WindowState.cs','setup\WindowWatch.cs')
  & .\Verify.ps1 -Root $stage -ExpectedVersion $version
  if($LASTEXITCODE){throw 'Staged verification failed'}
- $params=@('/r:System.Web.Extensions.dll','source\Release.cs','setup\Setup.cs','setup\Window.cs','setup\Activation.cs')
+ $params=@('/r:System.Web.Extensions.dll','source\Release.cs','setup\Setup.cs','setup\Window.cs','setup\Activation.cs','setup\Follow.cs','/r:Microsoft.CSharp.dll')
  $bundle=Get-ChildItem -LiteralPath $stage -File -Recurse -Force
  foreach($item in $bundle){
   $relative=$item.FullName.Substring($stage.Length+1).Replace('\','/')
@@ -57,6 +56,9 @@ try{
   if($LASTEXITCODE){throw 'Release animation digest mismatch'}
   $assets=@(Get-ChildItem -LiteralPath $frames -File -Recurse)
   if($assets.Count -ne 995){throw 'Unexpected runtime pack'}
+  $marker=Join-Path $plugin 'bin\use-bundled-art'
+  [IO.File]::WriteAllText($marker,'R2-P5b')
+  $assets+=Get-Item -LiteralPath $marker
   $bundle=@($bundle)+$assets
   # The compiler response file avoids the command-line length limit.
   $rows=foreach($item in $assets){
@@ -86,6 +88,9 @@ try{
   if($LASTEXITCODE){throw 'Extracted animations mismatch'}
   & .\tools\Test-Animation.ps1 -Pack "$bin\animations"
   if($env:GITHUB_ACTIONS -eq 'true'){
+   python tools/check-bridge.py (Join-Path $extract 'plugins\silverbell')
+   if($LASTEXITCODE){throw 'Packaged MCP endpoint failed'}
+   if(!(Test-Path "$bin\use-bundled-art")){throw 'Missing bundled art preference'}
    $env:SILVERBELL_ANIMATIONS=$null
    $env:CODEX_HOME=Join-Path $work 'empty-profile'
    $preview=Start-Process -FilePath "$bin\DragonDock.exe" -ArgumentList '--preview' -WorkingDirectory $work -WindowStyle Hidden -PassThru

@@ -53,7 +53,7 @@ partial class Dragon:Form {
     case "task_complete":case "turn_complete":case "turn_aborted":case "task_aborted":
      bool stopped=type.EndsWith("aborted");
      if(!active&&finish!=DateTime.MinValue&&aborted==stopped)return;
-     finish=t;active=false;ClearTools();aborted=stopped;if(aborted)ClearSpeed();eventTime=t;break;
+     typingPreview=false;finish=t;active=false;ClearTools();aborted=stopped;if(aborted)ClearSpeed();eventTime=t;break;
     case "token_count":
      waitingTool=false;limits.Apply(p,t);
      if(pendingQuota)pendingAlert="";
