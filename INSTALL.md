@@ -7,7 +7,7 @@
 ## 第一次安装
 
 1. 先打开 Codex 桌面版，登录并确认能正常进入一个对话。
-2. 从 [正式发布页](https://github.com/JJDBT/SilverBell/releases/latest) 下载 **SilverBell-2.1.0-windows-x64.exe** 和 SHA256SUMS.txt。源码包不能直接安装。完整包约 276 MiB，安装时需要写入本地插件源和缓存，请预留至少 1 GiB 可用空间，升级还需保留旧版备份。
+2. 下载 [SilverBell-2.1.0-windows-x64.exe](https://github.com/JJDBT/SilverBell/releases/download/v2.1.0/SilverBell-2.1.0-windows-x64.exe) 和 [SHA256SUMS.txt](https://github.com/JJDBT/SilverBell/releases/download/v2.1.0/SHA256SUMS.txt)。源码包不能直接安装。完整包约 276 MiB，安装时需要写入本地插件源和缓存，请预留至少 1 GiB 可用空间，升级还需保留旧版备份。
 3. 在下载目录打开 PowerShell，执行 `Get-FileHash .\SilverBell-2.1.0-windows-x64.exe -Algorithm SHA256`。确认与清单中同名文件的摘要一致。
 4. 双击向导，阅读说明后点「确认安装」。向导调用桌面版自带的 CLI 注册本地插件，给当前用户设置仅由 Codex 应用启动事件触发的任务。不会设置登录启动项。首次写入动画文件可能需要一会儿。
 5. 若已打开 Codex，点「一起打开」。以后使用原来的图标即可。右键看版本和启动方式，试播双手打字。关掉最后一个主窗口后画面先隐藏，短暂等待后进程退出。[启动原理与限制](LIFECYCLE.md)

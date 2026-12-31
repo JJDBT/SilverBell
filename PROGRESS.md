@@ -1,11 +1,13 @@
-# 2.1.0 发布准备 · 2026-12-31
+# SilverBell 2.1.0 正式版 · 2026-12-31
 
-从 GitHub main 的 e46f05a 建立独立候选，保留 macOS 可选账号绑定和当前首页的三张动图。以已试用的 Windows 构建 5e90a88 为体验基线。未发布，不覆盖现有安装或个人数据。
+[下载与更新说明](https://github.com/JJDBT/SilverBell/releases/tag/v2.1.0) · [原生构建与测试](https://github.com/JJDBT/SilverBell/actions/runs/52915706518) · [发布校验](https://github.com/JJDBT/SilverBell/actions/runs/52917278615)
 
-1. 已查明。GitHub 正式版 v2.0.2 对应 07adb37。两条开发线直接合并有 13 个冲突文件。2.0.92 的旧登录项识别上限为 2.0.1，隔离探针复现 2.0.2 漏清理。2.0.92 本地发版工作流仍指向 2.0.1。
-2. 已集成。保留 main 的 Mac 账号绑定实现与回归，集成双端 MCP、联合启动、版本标签与试播，保留 Windows 事件任务、输入就绪入场与关窗隐藏。校验无旧登录监听器和旧素材回流。
-3. Windows 本机回归通过。覆盖 2.0.2 迁移和同名外部启动项保护，统一版本、安装、回退、打包命令和发布工作流。优先复用原有校验、动画包和 CI。
-4. 已执行 python tools/check-release.py、Test.ps1 和 setup/Build.ps1 -Animations <R2>。Windows 完整安装包 1002 项、23 个动作、994 个 PNG，旧登录项 2.0.2 迁移和重复移除通过。模拟关窗约 0.11 秒先隐藏。100% 和 150% 向导首装、移除已用隔离配置核对。未在用户配置中安装此候选。双架构打包结果以[原生检查](https://github.com/JJDBT/SilverBell/actions/workflows/macos.yml?query=branch%3Arelease%2Fv2.1.0)为准，未做 Mac 真人验收。
+本次发布使用提交 `8f9219b` 的原始构建产物。已从公开下载地址取回 Windows x64 安装包、Mac 通用包和 SHA256SUMS.txt，三份文件的 SHA-256 均与发布前留存的文件一致。
+
+- **Windows** 修复从 2.0.2 升级时可能遗留旧登录项的问题。隔离测试覆盖原有数据保留、重复移除、其他启动项保护、安装回退和窗口重建。首装与升级向导在 100% 和 150% 缩放下完成界面复核。
+- **Mac** 合入 [PR #3](https://github.com/JJDBT/SilverBell/pull/3) 的账号绑定和回归测试。Apple Silicon 和 Intel 构建机均通过路由与账号切换、插件连接、窗口生命周期、AppKit 渲染和通用应用解包检查。
+- **动画** 两端与 2.0.2 的 994 张 PNG 及清单逐个比对一致。共 23 个动作、1,313 个定时帧，其中 136 张双手打字图也用于戳电脑。
+- **验证范围** 本地执行 `python tools/check-release.py`、`Test.ps1` 和 [完整安装包构建](RELEASE.md)。窗口时序采用受控测试。真实用户配置的升级、物理双屏和 Mac 上的 Codex 账号切换仍需实机验证。
 
 # SilverBell 2.0.2 键盘动作修正
 
